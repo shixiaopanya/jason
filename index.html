@@ -1,0 +1,2824 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>小心头顶 · 主视觉验收稿</title><style>:root{color-scheme:light;--fg:#f9e5bf;--muted:#d3bca0;--ink:#412419;--brass:#e7a94e;--paper:#ffe8b9;font:16px/1.45 system-ui,"Microsoft YaHei",sans-serif;background:#291b19;color:var(--fg)}
+*{box-sizing:border-box}
+body{margin:0;padding:15px 18px 23px;background:radial-gradient(ellipse at 50% 0,#583724,#291b19 70%);}
+main{max-width:1448px;margin:auto}
+.review{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:9px}
+.review-title{display:flex;align-items:baseline;gap:8px}
+.review-title strong{font-size:1rem}
+.review-title span,.review-note,.column-picker{font-size:.81rem;color:var(--muted)}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+button,select{font:inherit}
+nav button,select{padding:4px 9px;border:1px solid #926b4c;border-radius:5px;background:#39271f;color:var(--fg);font-size:.82rem;font-weight:650;cursor:pointer}
+nav button[aria-pressed=true]{background:#ffe1a7;color:var(--ink);border-color:#fbca75}
+button:focus-visible,select:focus-visible{outline:2px solid #ffce7a;outline-offset:2px}
+.column-picker{margin-left:auto}
+.game{aspect-ratio:1448/1086;position:relative;isolation:isolate;overflow:hidden;border:1px solid #a57146;border-radius:10px;background:#5d91da;box-shadow:0 12px 39px #110a08a8}
+#stage{display:block;width:100%;height:100%;overflow:hidden;user-select:none}
+#stage .tap{cursor:pointer;outline:none}
+#stage .tap:focus-visible use,#stage .tap:focus-visible .surface,#stage .tap:not([aria-disabled=true]):hover .surface{filter:url(#focus-glow)}
+#stage .tap[aria-disabled=true]{cursor:default}
+#stage .caption{fill:#43291b;font-weight:850;font-size:19px;paint-order:stroke;stroke:#fde4b9;stroke-width:2px;stroke-linejoin:round;pointer-events:none}
+#stage .meter-value{fill:#442718;font-size:40px;font-weight:950;pointer-events:none}
+#stage .tile.selected .surface{filter:url(#warm-glow)}
+#stage .trace{pointer-events:none}
+#stage .tile-target{fill:transparent;stroke:transparent;pointer-events:all}
+#stage .tile.selected .tile-target{stroke:#ffdc87;stroke-width:3;stroke-linejoin:round}
+#stage .tile[aria-disabled=true] .tile-target{pointer-events:none}
+#stage .sway{transform-box:fill-box;transform-origin:center;animation:bird-sway 2.15s ease-in-out infinite}
+@keyframes bird-sway{50%{transform:translateY(-4px) rotate(-1deg)}}
+#stage .egg-flight{animation:drop 1.75s cubic-bezier(.5,.09,.63,.44) infinite}
+@keyframes drop{0%,18%{transform:translateY(var(--rise));opacity:0}21%{opacity:1}76%{transform:translateY(0);opacity:1}91%,100%{transform:translateY(7px);opacity:0}}
+#stage .arc-live{animation:arcpulse 1.7s ease-out infinite}
+@keyframes arcpulse{40%{opacity:.76}}
+#stage .die-rolling{transform-box:fill-box;transform-origin:center;animation:diewobble .48s ease-out}
+@keyframes diewobble{20%{transform:translateY(-21px) rotate(-13deg)}65%{transform:translateY(2px) rotate(8deg)}}
+#stage .reveal-backs{filter:drop-shadow(1px 3px 1px #442617b8)}
+.review-note{margin:8px 0 0}
+.paper{position:fixed;width:min(92vw,620px);margin:auto;padding:22px;border:3px solid #974f2e;border-radius:14px;color:var(--ink);background:radial-gradient(ellipse at 25% 7%,#fff6d7,#f7d59c 80%);box-shadow:inset 0 0 0 2px #f6be6b,0 18px 80px #1f120ad9}
+.paper::backdrop{background:#251710ad;backdrop-filter:blur(2px)}
+.detail-layout{display:grid;grid-template-columns:35% 1fr;gap:clamp(11px,3vw,24px);align-items:center}
+#detail-art{width:100%;aspect-ratio:.75;filter:drop-shadow(4px 5px 3px #60361966)}
+.detail-copy h2{font-size:clamp(1.5rem,4vw,2rem);margin:0}
+.type{color:#963c24;font-size:.82rem;font-weight:850;letter-spacing:.12em}
+.detail-copy dl{margin:8px 0}
+.detail-copy dt{font-weight:850;font-size:.84rem}
+.detail-copy dd{margin:0 0 8px;font-size:.91rem}
+.detail-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.paper button{cursor:pointer;min-height:36px;font-weight:850;border:1px solid #834520;border-radius:6px;padding:4px 13px;box-shadow:0 2px #6a351f}
+.paper button.red{color:#fff8df;background:linear-gradient(#c15c30,#8e321d)}
+.paper button.wood,.paper button.stud{background:linear-gradient(#fae3b1,#e5ad69);color:var(--ink)}
+.paper .close{position:absolute;right:10px;top:8px;padding:0 8px;font-size:1.25rem}
+@media(max-width:720px){body{padding:8px 6px 14px}.review{gap:5px 8px}.column-picker{margin-left:0}.review-note{font-size:.75rem}.game{border-radius:6px}.paper{padding:25px 12px 12px}.detail-copy dd{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){#stage *{animation:none!important}.egg-flight{opacity:1}}
+#stage [data-press="card:4"] use,#stage [data-press="card:5"] use,#stage [data-press="card:4"] text,#stage [data-press="card:5"] text{pointer-events:none}
+
+body[data-play] .column-picker{display:none}
+body[data-play] #views{align-items:center}
+body[data-play] #views strong{font-size:.82rem;color:#ffdd9d;padding-inline:5px}
+body[data-play].playing-motion .tap:not(.private-control){pointer-events:none}
+#stage [data-press][aria-disabled=true]:not(.tile){opacity:.65;cursor:default}
+#stage .live-turn-label{fill:#fff0ce;font-size:19px;font-weight:800}
+#stage [data-layer=items],#stage [data-layer=items] *,
+#stage [data-component=characters],#stage [data-component=characters] *{pointer-events:none}
+.playing-motion #views button{opacity:.58}
+#stage .live-weapon svg,#stage .live-weapon text,#stage .live-card svg,#stage .live-card text,#stage .live-card rect:not(.surface){pointer-events:none}
+#stage .live-weapon-label{font-size:16px;font-weight:780;fill:#ffeac3}
+#stage .live-hand-label,.live-card-mark{fill:#563220;font-size:16px;font-weight:850}
+#stage .live-fx-copy{fill:#ffeb9a;stroke:#703623;stroke-width:3px;paint-order:stroke;font-weight:950;font-size:24px}
+#stage [data-component=live-pawn] svg{filter:drop-shadow(2px 4px 2px #4b281b9c)}
+.live-shadow{fill:url(#pawn-contact)}
+.music-toggle{padding:5px 10px;border:1px solid #be8d50;border-radius:7px;background:#583722;color:#ffe9b7;font:inherit;font-size:14px;cursor:pointer}
+.music-toggle[aria-pressed=true]{background:#ffda96;color:#492b20}
+.music-toggle:focus-visible{outline:2px solid #ffda96;outline-offset:2px}
+.rule-trial{font-size:.78rem;color:#efdbad;display:inline-flex;align-items:center;gap:6px}
+.rule-trial select:disabled{opacity:.75}
+.trap-outline{stroke-dasharray:4 10;animation:trap-glimmer 2.8s ease-in-out infinite}
+@keyframes trap-glimmer{0%,100%{opacity:.48}50%{opacity:.9}}
+.trap-question{font-weight:950;font-size:18px;fill:#ffe2a5;paint-order:stroke;stroke:#633728;stroke-width:2px}
+.card-face-name{fill:#41281b;font-size:17px;font-weight:900}
+.card-face-category{fill:#fff0c4;font-size:10.8px;font-weight:750;letter-spacing:1px}
+body:not([data-play]) .detail-restriction{display:none}
+body[data-play] .paper{width:min(94vw,720px);padding:25px 26px;border:5px solid #825334;
+  box-shadow:0 0 0 2px #edbc78,inset 0 0 0 2px #e7b675,0 20px 70px #190d0bd9}
+body[data-play] .detail-layout{grid-template-columns:minmax(125px,45%) minmax(0,1fr)}
+body[data-play] #detail-art{display:block;aspect-ratio:156/198;max-height:66vh}
+body[data-play] .detail-copy dt{color:#733e26;margin-top:6px}
+@media(max-width:520px){
+  body[data-play] .paper{padding:33px 12px 15px}
+  body[data-play] .detail-layout{grid-template-columns:minmax(98px,41%) minmax(0,1fr);gap:10px}
+  body[data-play] .detail-copy h2{font-size:1.25rem}
+  body[data-play] .detail-buttons{gap:5px}
+  body[data-play] .detail-buttons button{padding-inline:7px}
+}
+#live-card-options{display:contents}
+.cube-view{width:146px;height:143px;position:relative;perspective:380px;pointer-events:none}
+.cube-angle{position:absolute;top:16px;left:29px;width:88px;height:88px;transform:rotateX(-23deg) rotateY(28deg);transform-style:preserve-3d}
+.solid-cube{width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.dice-bevel{position:absolute;top:50%;left:50%;transform-origin:0 0;backface-visibility:hidden}
+.dice-shell-inner{position:absolute;inset:8px;backface-visibility:hidden}
+.cube-face{position:absolute;inset:15.1px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  place-items:center;box-sizing:border-box;backface-visibility:hidden;border-radius:.55px;
+  background:radial-gradient(ellipse at 26% 19%,#fffdf339,transparent 70%),var(--dice-ivory)}
+.cube-face i{width:13.5px;height:13.5px;border-radius:50%}
+.cube-face i.pip{background:radial-gradient(circle at 54% 68%,#7a5239,#392219 76%);box-shadow:0 1.3px .2px #fff7dfcc,inset 0 1.9px 3px #24160e,inset 0 -1px 1px #7f583f}
+.dice-button-label{fill:#fff0cb;stroke:#683126;stroke-width:2.2;paint-order:stroke fill;font:900 34px/1 "Microsoft YaHei",sans-serif;letter-spacing:2px}
+.dice-button-surface{transition:transform .12s ease,filter .12s ease}
+.dice-press[aria-disabled=false]:hover .dice-button-surface{filter:brightness(1.09)}
+.dice-press[aria-disabled=false]:active .dice-button-surface{transform:translateY(5px)}
+.dice-press[aria-disabled=true] .dice-button-surface{filter:saturate(.76) brightness(.83)}
+.dice-press:focus-visible .dice-button-label{fill:#fffbe6;stroke:#482018}
+.dice-press:focus-visible .dice-button-surface{filter:brightness(1.11)}
+@media(prefers-reduced-motion:reduce){.dice-button-surface{transition:none}}
+#mobile-roll-dock[hidden],.bird-reveal[hidden]{display:none}
+#mobile-roll-dock:not([hidden]){display:block;width:min(100%,420px);margin:7px auto 0;background:linear-gradient(150deg,#5e3e2b,#3a271e);border:1px solid #9b6d47;border-radius:10px;overflow:visible}
+#mobile-roll-dock [data-press="roll"]:not([aria-disabled="true"]){cursor:pointer}
+#mobile-roll-dock [data-press="roll"]:focus-visible{outline:2px solid #ffce7a;outline-offset:2px}
+.bird-reveal{position:absolute;z-index:3;top:6%;left:50%;transform:translateX(-50%);display:flex;gap:clamp(7px,1.5vw,17px);align-items:center;width:min(76%,365px);padding:clamp(7px,1.25vw,14px);color:#fff0cd;background:#422a21f5;border:1px solid #e6b875;border-radius:12px;box-shadow:0 7px 20px #25180dd0;pointer-events:none}
+.bird-reveal > svg{display:block;width:clamp(74px,13vw,142px);flex:none;animation:bird-card-flip .38s ease-out both}
+.bird-reveal strong{font-size:clamp(.92rem,2vw,1.25rem)}
+.bird-reveal p{margin:.24em 0 0;font-size:clamp(.75rem,1.4vw,.91rem)}
+@keyframes bird-card-flip{from{transform:perspective(480px) rotateY(-86deg)}to{transform:perspective(480px) rotateY(0)}}
+@media(prefers-reduced-motion:reduce){.bird-reveal > svg{animation:none}}
+@media (orientation:landscape) and (max-height:510px) and (max-width:1050px){
+  body[data-play] main{display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,35%);gap:6px 12px;align-items:center}
+  body[data-play] .review,body[data-play] #notice{grid-column:1/-1;margin:0}
+  body[data-play] .game{width:min(100%,calc((100dvh - 91px)*1.3333));justify-self:center}
+  #mobile-roll-dock:not([hidden]){margin:0}
+}
+#mobile-roll-dock .live-turn-label{fill:#fff0ce;font-size:22px;font-weight:800}
+
+body[data-play] #game-rules[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 24px);overflow:hidden;padding:20px clamp(14px,4vw,30px)}
+#game-rules .rules-body{min-height:0;overflow:auto;overscroll-behavior:contain}
+#game-rules h2{margin:0 38px 12px 0;font-size:clamp(1.35rem,4vw,1.75rem)}
+#game-rules h3{margin:0 0 5px;font-size:1rem;color:#75391f}
+#game-rules p{margin:0 0 7px}
+#game-rules p:last-child{margin-bottom:0}
+#game-rules section{padding:10px 0;border-bottom:1px solid #a86e394d}
+#game-rules section:last-child{border:0}
+#game-rules .rules-win{padding:12px 14px;border:1px solid #b37a3e;border-radius:9px;background:#fff0cb}
+#rules-target{font-weight:850}
+#game-rules ul{margin:0 0 7px;padding-left:1.35em}
+</style></head>
+<body data-play>
+<main>
+  <section class="review" aria-label="验收场景">
+    <div class="review-title"><strong id="review-heading">主视觉验收</strong><span>《小心头顶》V1.5</span></div>
+    <nav id="views" aria-label="切换验收场景"></nav>
+    <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false" hidden>播放音乐</button>
+    <label class="column-picker" for="column">小鸟攻击列 <select id="column"><option value="0">左列</option><option value="1">中列</option><option value="2">右列</option></select></label>
+  </section>
+  <section class="game" aria-label="小心头顶 · 荒漠峡谷视觉稿">
+    <svg id="stage" viewBox="0 0 1448 1086" role="group" aria-label="荒漠棋盘和桌游界面"></svg>
+    <aside id="bird-reveal" class="bird-reveal" role="status" hidden></aside>
+  </section>
+  <svg id="mobile-roll-dock" viewBox="846 861 589 177" role="group" aria-label="掷骰操作区" hidden></svg>
+  <p class="review-note" id="notice" aria-live="polite">视觉演示 · 在上方切换状态，或点击棋盘中的卡牌与控件。</p>
+</main>
+
+<dialog id="game-rules" class="paper" aria-labelledby="rules-title">
+  <button id="close-rules" class="stud close" type="button" aria-label="关闭规则" autofocus>×</button>
+  <h2 id="rules-title">怎么玩</h2>
+  <div class="rules-body">
+  <section class="rules-win" aria-labelledby="rules-win-title">
+    <h3 id="rules-win-title">怎么赢</h3>
+    <p id="rules-target"></p>
+    <ul>
+      <li id="rules-bird-score"></li>
+      <li>被金蛋命中，立即得 <strong>1 分</strong>。</li>
+    </ul>
+    <p>击中小鸟会结束当前小局。双方都被淘汰也会结束小局。已获得的积分带入下一小局。</p>
+  </section>
+  <section aria-labelledby="rules-turn-title">
+    <h3 id="rules-turn-title">轮到你时</h3>
+    <p>每回合只能做一种主动行动：<strong>掷骰移动、射击、使用功能牌、部署防御或放陷阱</strong>。查看手牌不消耗行动。</p>
+    <p>骰子六面是 <strong id="rules-dice"></strong>。沿石桥逐格移动，可以折返。岩石和对手站着的格子不能经过。</p>
+  </section>
+  <section aria-labelledby="rules-chest-title">
+    <h3 id="rules-chest-title">开宝箱和躲小鸟</h3>
+    <p>走进宝箱格立即停下，剩余步数作废。先拿玩家牌，再公开翻开小鸟行动牌，随后执行牌面效果。</p>
+    <p>虚线标出小鸟所在的纵列。普通蛋会淘汰首个有效目标，岩石可以挡住。普通防御要提前部署，高级即时防御可在受击时响应。</p>
+    <p>双方存活时，开箱的人选下一处宝箱。有人被淘汰后，由淘汰者选位置。</p>
+  </section>
+  <section aria-labelledby="rules-shot-title">
+    <h3 id="rules-shot-title">怎么打中小鸟</h3>
+    <p><strong>手枪配子弹</strong>可向同列上方射击。<strong>弓配箭</strong>须站在最上排，且和小鸟同列。射击路线被岩石或其他玩家挡住时，无法射击小鸟。</p>
+    <p>武器公开，手枪有 <span id="rules-pistol"></span> 次耐久，弓有 <span id="rules-bow"></span> 次。手牌最多 <span id="rules-hand"></span> 张，装备的武器另算。</p>
+  </section>
+  </div>
+</dialog>
+
+<dialog id="detail" class="paper" aria-labelledby="detail-title">
+  <button id="close-detail" type="button" class="stud close" aria-label="关闭">×</button>
+  <div class="detail-layout">
+    <svg id="detail-art" viewBox="0 0 1448 1086" aria-hidden="true"></svg>
+    <div class="detail-copy"><div id="detail-kind" class="type"></div><h2 id="detail-title"></h2>
+      <dl><dt>效果</dt><dd id="detail-effect"></dd><dt>使用条件</dt><dd id="detail-condition"></dd><dt class="detail-restriction">使用限制</dt><dd id="detail-limit" class="detail-restriction"></dd></dl>
+      <div class="detail-buttons"><span id="live-card-options"></span><button id="use-card" type="button" class="red">使用</button><button id="cancel-card" type="button" class="wood">取消</button></div>
+    </div>
+  </div>
+</dialog>
+<audio id="background-music" preload="none" loop src="./assets/game-1.ogg"></audio>
+<script type="module">const viewSize=[1448,1086];
+
+// Coordinates traced on the 1448 × 1086 master.
+const tileAnchors=[[514,468],[761,470],[1016,467],[482,616],[768,621],[1056,621],[461,773],[767,773],[1080,773]];
+const tileShapes=[
+  'M426 465Q434 442 463 431L504 426Q560 428 584 451Q603 466 596 483L591 502Q568 518 533 521L487 519Q446 519 423 499Z',
+  'M665 455Q677 431 719 423Q759 418 794 421Q832 427 851 450L861 471L852 495Q831 512 790 516L726 516Q690 512 670 500L661 485Z',
+  'M925 452Q932 434 960 426Q1008 416 1047 419Q1080 425 1096 451L1104 480L1094 501Q1071 515 1037 517L984 517Q944 511 927 497L922 481Z',
+  'M387 613L405 583Q433 567 470 561Q517 562 539 572L573 590L585 616L579 645Q563 663 523 672L455 677Q414 672 391 652L381 633Z',
+  'M666 609L685 585L726 568L770 560L822 568Q848 577 864 601L875 625L868 656Q844 673 804 681L729 683Q689 677 667 660L658 638Z',
+  'M947 606L968 581L1001 569L1050 564L1100 572L1137 589L1152 618L1157 648Q1142 674 1105 684L1042 692L993 683Q963 673 946 651L941 626Z',
+  'M350 754L375 725L414 711L466 705L515 710L550 729L570 751L575 784Q567 811 533 823L472 833L417 831L376 822L351 801L344 778Z',
+  'M668 753L690 731L725 717L773 712L818 719L853 735L867 758L871 788Q858 818 825 827L778 833L724 833L684 823L664 801L662 775Z',
+  'M975 752L997 731L1036 718L1082 711L1136 721L1165 740L1182 766L1188 792Q1171 819 1131 828L1087 835L1035 831L999 822L973 799L969 776Z',
+];
+
+const bridgeShapes=[
+  [1,2,'M581 449L684 451L682 485L575 487Z'],
+  [2,3,'M847 451L938 452L934 486L848 486Z'],
+  [1,4,'M493 495L533 494L519 573L478 574Z'],
+  [2,5,'M739 494L782 494L787 574L744 573Z'],
+  [3,6,'M1003 494L1045 491L1063 572L1020 575Z'],
+  [4,5,'M557 600L691 600L688 646L558 644Z'],
+  [5,6,'M855 601L964 599L965 647L852 644Z'],
+  [4,7,'M452 653L499 653L484 728L434 727Z'],
+  [5,8,'M745 661L791 662L796 723L744 724Z'],
+  [6,9,'M1040 671L1084 671L1101 725L1052 726Z'],
+  [7,8,'M548 747L684 748L682 797L549 799Z'],
+  [8,9,'M843 747L993 748L990 797L840 798Z'],
+];
+
+const silhouettes={
+  logo:'M20 79L41 76L48 61L109 49L110 33L141 19L163 22L188 38L223 42L252 49L264 20L283 44L309 36L331 41L367 36L387 53L385 76L394 90L389 134L372 150L357 187L305 178L244 177L201 188L170 198L139 195L141 175L79 184L48 188L38 166L24 144Z',
+  bird:'M399 131Q408 111 431 113L471 125Q453 106 477 85L498 78L510 56L546 60L572 80L585 112L605 124L637 106Q665 108 687 133L698 153Q689 176 657 179L633 173L610 203L581 211L553 225L526 218L501 226L485 207L461 207L445 196L418 185L404 174Z',
+  birdAccent:'M603 42L634 54L612 89L594 85ZM635 62L664 76L632 99L616 91ZM642 93L665 95L670 109L631 111Z',
+  p1:'M446 379Q450 351 472 344L482 327Q504 313 526 325L546 327L562 338L573 355L574 370L560 382L553 389L559 412L552 430L560 454L551 465L526 465L516 458L504 467L483 467L482 455L489 434L481 422L470 412L473 397L455 394Z',
+  p1Seat:'M469 447Q490 434 516 439Q554 433 568 450L571 471Q550 492 512 491Q478 489 468 472Z',
+  p2:'M988 588L998 571L1016 565L1016 552L1035 538L1054 527L1078 530L1096 542L1105 558L1105 568L1116 578L1125 599L1119 621L1104 631L1106 645L1080 653L1053 649L1037 655L1016 646L1014 630L1000 618L989 609Z',
+  p2Seat:'M1007 642Q1021 619 1054 627Q1093 617 1118 638L1121 655Q1104 675 1065 676Q1026 675 1007 658Z',
+  rock2:'M678 448L694 426L715 420L721 402L740 386L770 373L793 385L803 409L818 418L830 436L844 451L853 472L833 483L806 487L771 484L742 491L711 485L685 475Z',
+  rock7:'M365 763L381 742L399 734L412 715L433 707L450 694L478 696L493 706L499 724L521 723L539 738L554 759L555 774L537 790L510 797L477 791L452 804L419 797L384 790L369 779Z',
+  chest:'M708 585L715 562L732 551L752 547L805 544L821 551L829 568L833 609L826 631L786 644L735 636L713 624Z',
+  sign:'M830 542L848 526L877 524L920 509L932 526L937 562L902 580L869 583L856 615L842 613L844 585L833 567Z',
+  air:'M938 121L957 105L958 89L973 75L995 63L1014 70L1024 65L1044 76L1067 76L1080 95L1084 120L1105 128L1118 146L1110 171L1087 184L1072 209L1051 204L1033 194L1008 191L985 173L968 166L955 150L942 145Z',
+  arc:'M801 251Q824 181 891 141Q923 119 965 112L975 128Q929 144 902 169Q865 199 847 235L860 258L849 285L838 290L812 324L790 320L780 300L803 274Z',
+  skyFx:'M377 201L420 195L425 233L393 238ZM658 174L708 190L690 239L644 230ZM841 72L938 49L955 111L862 139ZM1097 68L1173 90L1180 143L1119 150Z',
+  horizonRepair:'M764 235Q830 171 890 132L933 113L927 61L1000 46L1060 54L1124 66L1174 90L1172 160L1128 213L1064 238L954 252L890 266L858 304L821 324L766 318Z',
+  rayRepair:'M444 184L586 182L587 460L574 506L551 624L525 715L431 720L442 624L446 509Z',
+  dock:'M0 848L53 847L133 857L175 870L266 862L343 880L451 866L538 877L632 870L726 875L829 867L943 876L1029 864L1153 869L1251 866L1330 876L1410 857L1448 854V1086H0Z',
+  bag:'M0 847L24 822L44 818L59 809L98 810L111 823L149 828L175 852L174 873L190 894L195 925L216 934L234 953L238 982L231 1008L252 1034L231 1051L195 1058L168 1048L114 1062L75 1063L47 1056L17 1057L0 1044Z',
+};
+
+const hudParts={
+  playerOne:[4,308,316,159,31], playerTwo:[4,482,316,158,31],
+  skyLabel:[1158,132,252,68,25],
+  help:[1196,13,71,70,18], options:[1278,13,72,70,18], exit:[1360,13,74,70,18],
+  die:[944,894,188,153,30], roll:[1138,912,283,112,53],
+  handLabel:[236,928,121,65,17], dieLabel:[847,927,130,64,19],
+};
+
+const handPartPaths=[
+  'M343 904Q347 897 355 893L457 877Q466 875 471 887L492 993Q493 1002 481 1005L383 1024Q371 1028 367 1016Z',
+  'M468 895Q466 885 479 882L581 869Q592 870 596 881L608 982Q609 991 596 996L495 1004Q488 1005 484 994Z',
+  'M598 883Q602 875 611 875L708 882Q721 885 719 896L712 998Q709 1009 699 1008L604 1001Q595 999 595 990Z',
+  'M720 893Q724 881 735 884L829 898Q841 901 838 915L814 1008Q812 1022 797 1022L709 1004Q701 1004 705 992Z',
+];
+
+const rules = {
+  target: 10, targetBySize:{3:10,4:8,5:null}, weaponDurability:{pistol:2,bow:1}, penetration:false, dice: [1,2,3,4,5,6], hand: 5,
+  bowRange: 1, bowPlunger: null, skyTurns: 1,
+  roundOnBirdHit: true, alternateOpener: true, keepLoadout: true,
+  leadEffect: 'eliminate', bombEffect: 'eliminate',
+  doubleEggs: ['egg','egg'], bounceEgg: 'egg',
+  feedDistance: 2, sockDistance: 1,
+  autoFire: false,
+  consumeWeapon: false,
+  fastDuelScoring: false,
+  frenzy: {enabled:false,threshold:5,extraAttackChance:0.35,eggs:['egg','egg','lead','bomb']},
+};
+
+const tabletopRules={victory:{quick:3,standard:5,long:10},smallDice:[1,1,2,2,3,3],defenseTurns:4,feedActions:2,flightActions:3};
+
+const cards = {
+  pistol:['手枪','weapon',8,'子弹直击同列小鸟。箭会炸膛，皮搋子可顶飞正上方玩家。'],
+  bow:['弓','weapon',8,'箭可攻击沿线路相邻的玩家，最上排可射同列小鸟。'],
+  bullet:['子弹','ammo',10,'搭配手枪直击同列小鸟，搭配弓会放空。'],
+  arrow:['箭','ammo',11,'搭配弓射击，搭配手枪会炸膛。'],
+  penetrator:['穿透弹','ammo',0,'手枪沿当前纵列贯穿，忽略岩石；依次结算对手与同列小鸟。'],
+  plunger:['皮搋子','ammo',1,'搭配手枪顶飞正上方一格的玩家。'],
+  cover:['临时掩体','defense',0,'提前部署。抵挡一次普通蛋，也会阻挡自己向上射击。'],
+  emergencyShield:['紧急防护罩','defense',0,'受攻击时抵挡一次伤害。'],
+  escape:['紧急逃生','defense',0,'受攻击时移至相邻空格，然后重新判定本次攻击。'],
+  brokenPack:['破烂背包','misfortune',0,'立即自行弃置最多两张手牌。'],
+  wreck:['装备报废','misfortune',0,'立即摧毁自己已装备的武器。'],
+  surprise:['惊喜宝箱','misfortune',0,'额外结算一次小鸟行动。'],
+  disarm:['缴械','function',0,'摧毁对手已装备的武器。'],
+  forcedDiscard:['强制弃牌','function',0,'对手自行弃置一张手牌。'],
+  misfire:['武器走火','function',0,'对手立即选择可用弹药和目标，受本回合一次攻击限制。'],
+  fly:['飞过去','birdControl',0,'让小鸟向指定方向飞一格。'],
+  demandEgg:['赶紧下蛋','birdControl',0,'让小鸟在当前列立刻下一枚普通蛋。'],
+  anger:['激怒小鸟','birdControl',0,'立即结算一次小鸟行动。'],
+  redirect:['祸水东引','birdControl',0,'小鸟飞到对手所在列。'],
+  sandClamp:['沙地捕兽夹','trap',0,'仅底层可布置。经过或踩中者停止移动，并跳过下一次行动。',1,8],
+  springFloor:['弹簧地板','trap',0,'仅底层可布置。触发时弹向编号最小的合法相邻格。',1,8],
+  airNet:['空中落网','trap',0,'仅顶层可布置。触发者停止移动并跳过下一次行动。',1,8],
+  bananaLane:['香蕉滑道','trap',0,'仅中层可布置。触发时沿进入方向滑一格。',1,8],
+  subMap:['地底藏宝图','function',0,'在底层使用，立即从玩家牌堆抽一张补给。'],
+  skyBait:['高空诱饵','function',0,'在顶层使用，让小鸟飞向对手所在列并投下普通蛋。'],
+  midBarricade:['中层路障','function',0,'在中层使用，于中层空格放置一次性路障。',1,8],
+  groundSupply:['地面补给','function',0,'在底层使用，从玩家牌堆补两张牌，遵守手牌上限。'],
+  airSnare:['空中捕网','function',0,'在顶层使用，于顶层空格设置捕网，触发者停止移动。',1,8],
+  swap:['替罪羊','function',1,'与对手交换位置，跳过开箱与陷阱。'],
+  push:['强制移动','function',1,'让对手沿线路移动一格，正常触发陷阱和宝箱。'],
+  feed:['鸟饲料','function',1,'将小鸟向指定方向吸引，最多两列。'],
+  sock:['臭袜子','function',1,'将小鸟向指定方向赶一列。'],
+  steal:['顺手牵羊','function',0,'随机抽走对手一张手牌。'],
+  remote:['遥控骰子','function',1,'预设自己下一次投掷的点数。'],
+  playdead:['装死','function',1,'获得一次可选防御，保护自己免受下一次非金蛋伤害或阻滞。'],
+  relocate:['偷梁换柱','function',1,'将宝箱移至另一空格。'],
+  umbrella:['破雨伞','defense',2,'即时挡一次普通蛋。',['egg'],1],
+  helmet:['防爆头盔','defense',3,'即时挡一次直接攻击。',['egg','bad','arrow','plunger'],1],
+  shield:['防护罩','defense',2,'即时挡一次范围攻击。',['bomb','lead'],1],
+  barricade:['路障','trap',1,'挡住经过的玩家。',1,8],
+  clamp:['捕兽夹','trap',1,'令踩中的玩家停滞一回合。',1,8],
+  banana:['香蕉皮','trap',1,'沿进入方向滑行一格，方向缺失时原地停下。',1,8],
+  spring:['弹射陷阱','trap',1,'弹射到随机可达相邻格。',1,8],
+  glue:['胶水陷阱','trap',1,'下一次移动至多一格。',1,8],
+  mimic:['假宝箱','trap',1,'踩中后停滞一回合。',1,8],
+  bell:['响铃陷阱','trap',1,'触发一次小鸟抽牌。',1,8],
+  pickpocket:['盗窃陷阱','trap',1,'踩中后随机失去一张手牌。',1,8],
+};
+
+const ammoPairings = {
+  pistol:{bullet:'matched',arrow:'backfire',plunger:'matched',penetrator:'matched'},
+  bow:{bullet:'blank',arrow:'matched'},
+};
+
+const positionRules={
+  sandClamp:{row:'bottom',trap:'clamp'},springFloor:{row:'bottom',trap:'spring'},
+  airNet:{row:'top',trap:'clamp'},bananaLane:{row:'middle',trap:'banana'},
+  subMap:{row:'bottom',draw:1},groundSupply:{row:'bottom',draw:2},
+  skyBait:{row:'top'},midBarricade:{row:'middle',trap:'barricade'},airSnare:{row:'top',trap:'stop'},
+};
+const rowLabels={top:'顶层',middle:'中层',bottom:'底层'};
+const positionArtKeys=['sandClamp','springFloor','airNet','bananaLane','subMap','skyBait','midBarricade','groundSupply','airSnare'];
+function positionArtRect(key){
+  const i=positionArtKeys.indexOf(key);
+  return i<0?null:[i%3*421+4,Math.floor(i/3)*415+4,413,407];
+}
+const tabletopArtKeys=['cover','emergencyShield','escape','brokenPack','wreck','surprise','disarm','forcedDiscard',
+  'misfire','fly','demandEgg','anger','redirect','flight','rage','pierce'];
+function tabletopArtRect(key) {
+  const i=tabletopArtKeys.indexOf(key);
+  if(i<0)return null;
+  const xs=[0,312,624,935,1247],ys=[0,315,630,945,1261];
+  const col=i%4,row=Math.floor(i/4);
+  return [xs[col]+3,ys[row]+3,xs[col+1]-xs[col]-6,ys[row+1]-ys[row]-6];
+}
+const tabletopCounts={
+  pistol:4,bow:12,bullet:7,arrow:10,plunger:3,
+  umbrella:2,helmet:2,cover:2,
+  barricade:1,clamp:1,banana:1,spring:1,glue:1,mimic:1,
+  disarm:1,forcedDiscard:1,steal:2,brokenPack:1,wreck:1,surprise:1,
+  feed:1,fly:1,demandEgg:1,anger:1,redirect:1,
+};
+const tabletopExperiment={...tabletopCounts,helmet:1,cover:1,emergencyShield:1,escape:1,steal:1,misfire:1};
+const tabletopDeck=counts=>Object.fromEntries(Object.entries(counts).map(([key,count])=>[key,[cards[key][0],key==='feed'?'birdControl':cards[key][1],count]]));
+const basePhysicalDeck=tabletopDeck(tabletopCounts),experimentalPhysicalDeck=tabletopDeck(tabletopExperiment);
+const noMisfortuneDeck=tabletopDeck({...tabletopCounts,brokenPack:0,wreck:0,surprise:0,disarm:2,forcedDiscard:2,steal:3});
+function physicalCardInfo(key){
+  const effects={feed:'在当前位置固定两次小鸟行动。固定期间可下蛋，位置保持不变。',umbrella:'提前部署，抵挡一次普通蛋。',helmet:'提前部署，抵挡一次爆炸伤害。'};
+  return [cards[key][0],key==='feed'?'birdControl':cards[key][1],effects[key]??cards[key][3]];
+}
+
+const positionalSwap={clamp:'sandClamp',spring:'springFloor',mimic:'airNet',banana:'bananaLane',forcedDiscard:'subMap',feed:'skyBait',disarm:'midBarricade',surprise:'groundSupply',steal:'airSnare'};
+const positionDeck=source=>Object.fromEntries(Object.entries(source).flatMap(([key,entry])=>{
+  if(!positionalSwap[key]||!entry[2])return [[key,entry]];
+  const replacement=positionalSwap[key];
+  const count=key==='steal'?1:entry[2];
+  return [[replacement,[cards[replacement][0],cards[replacement][1],count]],...(count<entry[2]?[[key,[entry[0],entry[1],entry[2]-count]]]:[])];
+}));
+const physicalDecks=[basePhysicalDeck,experimentalPhysicalDeck,noMisfortuneDeck];
+const positionalDecks=physicalDecks.map(positionDeck);
+
+const penetrationDeck={...cards,penetrator:[cards.penetrator[0],'ammo',1,cards.penetrator[3]]};
+function playerCardsForSettings(settings){
+  if(!settings.tabletop)return settings.penetration?penetrationDeck:cards;
+  const index=settings.tabletopMisfortunes===false?2:settings.tabletopExperiment?1:0;
+  return (settings.positionCards===false?physicalDecks:positionalDecks)[index];
+}
+
+const birdCards = {
+  left:['向左移动',5], right:['向右移动',5], egg:['普通蛋',2],
+  bad:['坏蛋',4], lead:['铅蛋',1], bomb:['炸弹蛋',1],
+  flight:['边飞边下蛋',0],rage:['暴躁小鸟',0],pierce:['穿透蛋',0],
+  gold:['金蛋',3], double:['双黄蛋',1], bounce:['蹦蹦蛋',1], idle:['消极怠工',7],
+};
+// On compact boards, a smaller gold share keeps openings closer to the scoring target.
+const compactBirdCards={...birdCards,gold:[birdCards.gold[0],1],idle:[birdCards.idle[0],9]};
+const physicalBirdCounts={left:5,right:5,egg:8,bad:2,lead:1,bomb:1,pierce:1,gold:3,flight:2,rage:2};
+const defineBirdDeck=counts=>Object.fromEntries(Object.entries(counts).map(([key,count])=>[key,[birdCards[key][0],count]]));
+const physicalBirdDeck=defineBirdDeck(physicalBirdCounts);
+const birdProfiles={initial:physicalBirdDeck,moves6:defineBirdDeck({...physicalBirdCounts,left:6,right:6,egg:6}),
+  moves7:defineBirdDeck({...physicalBirdCounts,left:7,right:7,egg:4}),
+  lessLethal:defineBirdDeck({...physicalBirdCounts,egg:4,bad:5,lead:2,bomb:1}),
+  v21:defineBirdDeck({...physicalBirdCounts,egg:5,bad:3,lead:2,bomb:2})};
+function birdCardsForMap(map,settings={}) {
+  return settings.tabletop?(birdProfiles[settings.birdProfile]??physicalBirdDeck):map.size===3?compactBirdCards:birdCards;
+}
+const playerNames = ['阿卷','大头'];
+
+function walkabilityReport(walking,tiles) {
+  function reachableWithout(blocked) {
+    const start=tiles.find(id=>id!==blocked);
+    if(start===undefined)return 0;
+    const seen=new Set([start]);
+    for(const from of seen) {
+      for(const to of walking[from]) if(to!==blocked) seen.add(to);
+    }
+    return seen.size;
+  }
+  return {
+    connected:tiles.length>0&&reachableWithout(null)===tiles.length,
+    cutTiles:tiles.filter(id=>reachableWithout(id)!==tiles.length-1),
+  };
+}
+
+function map(id, name, size, theme, color, lines, terrain = {}) {
+  const edges = [...new Map(lines.flatMap(line => line.slice(1).map((b,i) => {
+    const pair = [line[i],b].sort((a,b) => a-b);
+    return [pair.join('-'),pair];
+  }))).values()];
+  const nodes = Array.from({length:size*size}, (_,i) => ({
+    id:i+1, row:Math.floor(i/size), col:i%size, terrain:terrain[i+1]==='rock'?null:terrain[i+1]??null, obstacle:terrain[i+1]==='rock'?'rock':null,
+  }));
+  const links = Object.fromEntries(nodes.map(({id}) => [id,edges.flatMap(([a,b]) => a===id?[b]:b===id?[a]:[])]));
+  const walking=Object.fromEntries(nodes.map(n=>[n.id,n.obstacle?[]:links[n.id].filter(to=>!nodes[to-1].obstacle)]));
+  if(size===3) {
+    const legal=nodes.filter(n=>!n.obstacle).map(n=>n.id);
+    const {connected,cutTiles}=walkabilityReport(walking,legal);
+    if(legal.length<4||!connected||cutTiles.length) {
+      throw new Error('九格地图 '+id+' 的可通行区域不连通或存在可封锁石台：'+cutTiles.join('、'));
+    }
+  }
+  return {id,name,size,theme,color,nodes,edges,links,walking};
+}
+
+const maps = [
+  map('canyon','荒漠峡谷',3,'desert','#e9a55d',[[1,2,3,6,9,8,7,4,1],[4,5,6],[2,5,8],[1,5,3],[2,4],[2,6]],{3:'rock'}),
+  map('pond','青蛙池塘',3,'pond','#92be92',[[1,5,9],[3,5,7],[4,5],[1,2,3,6,9,8,7,4,1]],{5:'pond',8:'pond'}),
+  map('dust','盘蛇峡道',3,'desert','#d8a172',[[1,2,3,6,5,4,7,8,9],[2,4],[5,9],[3,5],[1,4]],{6:'rock'}),
+  map('delta','池塘回廊',4,'pond','#85b19e',[[1,2,3,4,8,12,16,15,14,13,9,5,1],[2,6,7,11,10,6],[7,8],[10,14],[11,15]],{7:'pond',12:'pond'}),
+  map('ravine','双岩峡口',4,'desert','#df9271',[[1,2,3,4,8,7,6,5,9,10,11,12,16,15,14,13],[1,6,11,16],[4,7,10,13],[1,5,10],[12,15],[8,12]],{6:'rock',11:'rock'}),
+  map('oasis','裂谷绿洲',5,'oasis','#b6b76e',[[1,2,3,4,5,10,15,20,25,24,23,22,21,16,11,6,1],[3,8,13,18,23],[11,12,13,14,15],[2,7,12,17,22],[4,9,14,19,24]],{8:'rock',12:'pond',18:'rock',19:'pond'}),
+  map('cross','九曲浅滩',5,'pond','#a2bb77',[[1,2,3,4,5,10,9,8,7,6,11,12,13,14,15,20,19,18,17,16,21,22,23,24,25],[1,7,13,19,25],[5,9,13,17,21],[3,8,13,18,23]],{7:'pond',13:'pond',19:'pond'}),
+];
+const mapById = Object.fromEntries(maps.map(item => [item.id,item]));
+mapById['canyon-center']=map('canyon-center','荒漠峡谷 · 中置对照',3,'desert','#e9a55d',
+  [[1,2,3,6,9,8,7,4,1],[4,5,6],[2,5,8],[1,5,3]],{2:'rock'});
+const masterRoutes=[[1,2,3],[4,5,6],[7,8,9],[1,4,7],[2,5,8],[3,6,9],[1,5,3],[4,8]];
+for(const [id,rock] of [['master-center',2],['master-left',1],['master-canyon',3]]){
+  mapById[id]=map(id,'荒漠峡谷 · 母版',3,'desert','#e9a55d',masterRoutes,{[rock]:'rock'});
+}
+mapById['master-v17']=map('master-v17','荒漠峡谷 · V1.7 对照',3,'desert','#e9a55d',masterRoutes,{2:'rock',7:'rock'});
+mapById['master-v17'].initialBird=0;
+
+const boardColumnX=(col,map,compact=false)=>(compact?12:29)+(compact?76:60)*col/(map.size-1);
+const boardRowY=(row,map)=>43+46*row/(map.size-1);
+const birdY=13.3;
+
+function eggFlight(map,egg,compact=false) {
+  const origin=boardColumnX(egg.originCol??egg.col,map,compact);
+  const column=boardColumnX(egg.col,map,compact);
+  if(egg.sky){
+    const offset=egg.col===map.size-1?-11:11;
+    return {start:[origin,birdY],end:[column+offset,16],bounce:null};
+  }
+  const landing=egg.pos===null?92:boardRowY(map.nodes[egg.pos-1].row,map);
+  const start=[origin,birdY+10];
+  const end=[column,landing];
+  const bounce=origin===column?null:[origin,92];
+  return {start,end,bounce};
+}
+
+
+class RuleError extends Error {}
+function requireRule(ok, message) { if (!ok) throw new RuleError(message); }
+const pick = (values, rng) => values[Math.floor(rng()*values.length)];
+const pile = () => ({draw:[],discard:[]});
+function draw(p, catalog, count, rng) {
+  if (!p.draw.length) {
+    p.draw = p.discard.splice(0);
+    if (!p.draw.length) p.draw = Object.keys(catalog).flatMap(key => Array(catalog[key][count]).fill(key));
+    for (let i=p.draw.length-1; i>0; i--) {
+      const j=Math.floor(rng()*(i+1));
+      [p.draw[i],p.draw[j]]=[p.draw[j],p.draw[i]];
+    }
+  }
+  return p.draw.pop();
+}
+const log = (s, text) => { s.log.push(text); if(s.log.length>24) s.log.shift(); };
+const player = (name, score=0) => ({name,score,pos:null,sky:0,landing:null,skip:0,glue:false,remote:null,guard:false,weapon:null,weaponUses:null,hand:[],deployed:[],alive:true});
+function newGame(map='canyon',options={}) {
+  requireRule(Object.hasOwn(mapById,map),'地图不存在');
+  return {rulesVersion:6,map,round:1,attackAt:[null,null],roundAfterMove:false,birdStatus:{fixed:0,flight:0,rage:false},
+    settings:{
+      tabletop:options.tabletop??true,
+      tabletopExperiment:options.tabletopExperiment??false,
+      tabletopMisfortunes:options.tabletopMisfortunes??true,
+      victory:Object.hasOwn(tabletopRules.victory,options.victory)?options.victory:null,
+      birdProfile:['moves6','moves7','lessLethal','v21'].includes(options.birdProfile)?options.birdProfile:'initial',
+      positionCards:options.positionCards??true,
+      chestStops:options.chestStops??(options.tabletop!==false),
+      lineOfSight:options.lineOfSight??(options.tabletop!==false),
+      autoFire:options.tabletop===false?(options.autoFire??true):false,
+      frenzy:options.tabletop===false?(options.frenzy??rules.frenzy.enabled):false,
+      consumeWeapon:options.tabletop===false?(options.consumeWeapon??rules.consumeWeapon):false,
+      fastDuelScoring:options.fastDuelScoring??rules.fastDuelScoring,
+      penetration:options.tabletop===false?(options.penetration??rules.penetration):false,
+    },
+    endgameOpens:0,frenzy:false,players:playerNames.map(name=>player(name)),turn:0,phase:'spawn',
+    actor:0,chest:null,bird:mapById[map].initialBird??Math.floor((mapById[map].size-1)/2), birdMood:'idle',traps:[],
+    deck:pile(),birdDeck:pile(),log:['阿卷先选出生格。'],queue:[],eliminated:[],
+    chestOff:0,refresh:null,resume:null,steps:0,rolled:null,tick:0,winner:null,version:0,events:[]};
+}
+const board = s => mapById[s.map];
+const diceFor=s=>s.settings.tabletop&&board(s).size===3?tabletopRules.smallDice:rules.dice;
+const targetScore=s=>(s.settings.tabletop?(tabletopRules.victory[s.settings.victory]??(board(s).size===3?tabletopRules.victory.standard:null)):null)??board(s).targetScore??rules.targetBySize[board(s).size]??rules.target;
+const weaponRemaining=p=>p.weapon?(p.weaponUses??rules.weaponDurability[p.weapon]):null;
+function equip(p,key){p.weapon=key;p.weaponUses=rules.weaponDurability[key];}
+const event=(s,type,data={})=>(s.events??=[]).push({type,...data});
+const node = (s,id) => board(s).nodes[id-1];
+const valid = (s,id) => Number.isInteger(id) && Boolean(node(s,id));
+const occupant = (s,id) => s.players.findIndex(p=>p.alive && p.pos===id);
+const vacant = (s,id) => valid(s,id) && !node(s,id).obstacle && occupant(s,id)<0;
+const linked = (s,a,b) => Boolean(board(s).walking[a]?.includes(b));
+const openSquares = s => board(s).nodes.map(n=>n.id).filter(id=>vacant(s,id));
+function routeDistances(map,from,blocked=[]) {
+  const distances=new Map([[from,0]]);
+  for(const [id,distance] of distances) for(const next of map.walking[id]??[]) {
+    if(!distances.has(next) && !blocked.includes(next)) distances.set(next,distance+1);
+  }
+  return distances;
+}
+function chestOptions(s,excluded=null) {
+  return openSquares(s).filter(pos=>pos!==excluded);
+}
+const setPhase = (s,phase,actor=s.turn) => Object.assign(s,{phase,actor});
+const name = (s,id) => s.players[id].name;
+const clampColumn = (s,col) => Math.max(0,Math.min(board(s).size-1,col));
+const queue = (s,kind,data={}) => s.queue.push({kind,...data});
+
+function eliminate(s,id) {
+  const p=s.players[id];
+  if (!p.alive) return false;
+  Object.assign(p,{alive:false,pos:null,sky:0,landing:null});
+  delete p.skyColumn;
+  s.eliminated.push(id);
+  s.birdStatus.rage=false;
+  s.deck.discard.push(...p.deployed.map(card=>card.key));
+  p.deployed=[];
+  log(s,name(s,id)+' 被淘汰。');
+  return true;
+}
+
+function score(s,id,amount) {
+  s.players[id].score+=amount;
+  event(s,'score',{id,amount});
+  log(s,name(s,id)+' +' +amount+' 分。');
+  if (s.players[id].score>=targetScore(s)) {
+    s.winner=id;
+    s.steps=0;
+    s.queue=[];
+    s.birdMood='dance';
+    setPhase(s,'won',null);
+  }
+}
+
+function roundOver(s) {
+  s.steps=0;
+  s.queue=[];
+  s.resume=null;
+  s.refresh=null;
+  setPhase(s,'round',0);
+  log(s,'小局结束，保留积分。');
+}
+
+function resetRound(s, restart) {
+  const next=newGame(s.map,s.settings);
+  if (!restart) {
+    next.round=s.round+1;
+    next.players=playerNames.map((label,i)=>player(label,s.players[i].score));
+    next.deck=s.deck;
+    next.birdDeck=s.birdDeck;
+    for(const [id,p] of s.players.entries()) {
+      if(rules.keepLoadout) Object.assign(next.players[id],{hand:p.hand,weapon:p.weapon,weaponUses:weaponRemaining(p)});
+      else next.deck.discard.push(...p.hand.map(c=>c.key), ...[p.weapon].filter(Boolean));
+    }
+    next.deck.discard.push(...s.traps.map(t=>t.key),...s.players.flatMap(p=>p.deployed.map(card=>card.key)));
+  }
+  next.version=s.version;
+  Object.assign(s,next);
+}
+
+function upgradeGame(s) {
+  if(s.rulesVersion===6) return s;
+  const next=newGame(s.map,{...s.settings,tabletop:true});
+  next.round=s.round;
+  next.version=s.version+1;
+  next.players.forEach((p,id)=>Object.assign(p,{score:s.players[id].score,weapon:s.players[id].weapon,weaponUses:weaponRemaining(s.players[id]),hand:s.players[id].hand.slice(0,rules.hand)}));
+  log(next,'房间规则已升级，保留积分与装备，请重新选择出生格。');
+  if(s.winner!==null) {
+    next.winner=s.winner;
+    setPhase(next,'won',null);
+  }
+  return next;
+}
+
+function eggTarget(s,col,type) {
+  if(s.settings.tabletop){
+    const sky=s.players.findIndex(p=>p.alive&&p.pos===null&&p.skyColumn===col);
+    if(sky>=0)return {id:sky,pos:null,sky:true,landing:s.players[sky].landing};
+  }
+  for (const n of board(s).nodes.filter(n=>n.col===col)) {
+    if (n.obstacle==='rock' && ['egg','bomb'].includes(type)) return {rock:n.id};
+    const id=occupant(s,n.id);
+    if (id>=0 && !(type==='egg' && n.terrain==='pond')) return {id,pos:n.id};
+  }
+  return {};
+}
+
+function moveBird(s,to) {
+  if(s.settings.tabletop&&s.birdStatus.fixed>0)return;
+  if(to===s.bird) return;
+  event(s,'birdShift',{from:s.bird,to});
+  s.bird=to;
+}
+
+function birdAction(s,type,col,rng,originCol=col) {
+  s.birdMood=type==='left'||type==='right'?'idle':type;
+  if (type==='left'||type==='right') {
+    moveBird(s,clampColumn(s,s.bird+(type==='left'?-1:1)));
+    return;
+  }
+  if (type==='idle') return;
+  if (type==='double') {
+    s.queue.unshift(...rules.doubleEggs.map(egg=>({kind:'bird',type:egg,col})));
+    return;
+  }
+  if (type==='bounce') {
+    const hit=eggTarget(s,col,rules.bounceEgg);
+    const nearby=[col-1,col+1].filter(next=>clampColumn(s,next)===next);
+    let landing=col;
+    if(hit.id===undefined&&hit.rock===undefined){
+      if(s.settings.tabletop&&nearby.length===2){
+        const value=pick(rules.dice,rng);
+        event(s,'birdDie',{value});
+        log(s,'蹦蹦蛋方向骰：'+value+' 点。');
+        landing=nearby[(value-1)%2];
+      } else landing=nearby.length===1?nearby[0]:pick(nearby,rng);
+    }
+    s.queue.unshift({kind:'bird',type:rules.bounceEgg,col:landing,originCol:col});
+    return;
+  }
+  const hit=eggTarget(s,col,type);
+  event(s,'eggDrop',{col,originCol,egg:type,pos:type==='pierce'?null:hit.rock??hit.pos??null,rock:hit.rock!==undefined,sky:hit.sky===true});
+  if (type==='gold') {
+    if (hit.id!==undefined) score(s,hit.id,1);
+    return;
+  }
+  let victims=hit.id===undefined?[]:[hit.id];
+  if (type==='lead'||type==='pierce') victims=s.players.flatMap((p,i)=>p.alive&&(p.pos!==null?node(s,p.pos).col===col:s.settings.tabletop&&p.skyColumn===col)?[i]:[]).sort((a,b)=>Number(s.players[a].pos!==null)-Number(s.players[b].pos!==null));
+  let affected=null;
+  if (type==='bomb') {
+    const center=hit.sky?hit.landing:hit.rock??hit.pos;
+    if (center!==undefined) {
+      affected=[center,...board(s).links[center]];
+      event(s,'blast',{pos:center,affected});
+      victims=s.players.flatMap((p,i)=>affected.includes(p.pos)||hit.sky&&hit.id===i?[i]:[]).sort((a,b)=>Number(s.players[a].pos!==null)-Number(s.players[b].pos!==null));
+    }
+  }
+  const effect={egg:'eliminate',bad:'skip',lead:rules.leadEffect,bomb:rules.bombEffect,pierce:'eliminate'}[type];
+  if (!victims.length) log(s,birdCards[type][0]+' 落空。');
+  s.queue.unshift(...victims.map(id=>({kind:'damage',id,type,effect,col,affected})));
+}
+
+function birdDraw(s,rng,pressure=false) {
+  if(s.settings.tabletop){
+    const draws=[{kind:'physicalBirdDraw'}];
+    if(s.birdStatus.rage)draws.push({kind:'physicalBirdDraw',requiresRage:true});
+    s.queue.unshift(...draws);
+    return;
+  }
+  const type=draw(s.birdDeck,birdCardsForMap(board(s),s.settings),1,rng);
+  s.birdDeck.discard.push(type);
+  event(s,'birdDraw',{card:type});
+  log(s,'小鸟抽到「'+birdCards[type][0]+'」。');
+  const survivor=pressure&&s.frenzy?s.players.find(p=>p.alive&&p.pos!==null):null;
+  if(survivor) moveBird(s,s.bird+Math.sign(node(s,survivor.pos).col-s.bird));
+  s.queue.unshift({kind:'bird',type,col:s.bird});
+  if(survivor && rng()<rules.frenzy.extraAttackChance) {
+    const attack=pick(rules.frenzy.eggs,rng);
+    event(s,'frenzyEgg',{card:attack});
+    s.queue.unshift({kind:'bird',type:attack,col:s.bird});
+  }
+}
+
+function physicalBirdCard(s,rng,forced=null){
+  const type=forced??draw(s.birdDeck,birdCardsForMap(board(s),s.settings),1,rng);
+  if(!forced){
+    s.birdDeck.discard.push(type);
+    event(s,'birdDraw',{card:type});
+    log(s,'小鸟抽到「'+birdCards[type][0]+'」。');
+  }
+  const {fixed,flight}=s.birdStatus;
+  const start=s.bird;
+  if(type==='flight')s.birdStatus.flight=tabletopRules.flightActions;
+  else if(type==='rage')s.birdStatus.rage=true;
+  else birdAction(s,type,s.bird,rng);
+  if(fixed>0)s.birdStatus.fixed--;
+  if(flight>0&&type!=='flight'){
+    s.birdStatus.flight--;
+    if(start!==s.bird)s.queue.unshift({kind:'bird',type:'egg',col:s.bird});
+  }
+}
+
+const activeDefense={umbrella:['egg'],helmet:['bomb'],cover:['egg']};
+function defenseChoices(s,hit) {
+  const p=s.players[hit.id];
+  if(s.settings.tabletop)return p.hand.flatMap((c,i)=>c.key==='emergencyShield'||(c.key==='escape'&&!hit.escaped&&legalMoves(s,hit.id).length)?[i]:[]);
+  const choices=p.hand.flatMap((c,i)=>cards[c.key][4]?.includes?.(hit.type)?[i]:[]);
+  if (p.guard) choices.push(-1);
+  return choices;
+}
+
+function damage(s,hit) {
+  const p=s.players[hit.id];
+  if (!p.alive) return;
+  event(s,'impact',{id:hit.id,pos:p.pos,cause:hit.type,airborne:p.pos===null&&p.skyColumn!==undefined});
+  if (hit.effect==='eliminate') {
+    event(s,'eliminate',{id:hit.id,cause:hit.type,pos:p.pos});
+    eliminate(s,hit.id);
+    if (['egg','lead','bomb'].includes(hit.type)) s.birdMood='gloat';
+  }
+  if (hit.effect==='skip') {
+    p.skip=Math.max(p.skip,1);
+    log(s,p.name+' 停滞一回合。');
+  }
+  if (hit.effect==='sky') {
+    event(s,'launch',{id:hit.id,from:p.pos});
+    Object.assign(p,{landing:p.pos,skyColumn:node(s,p.pos).col,pos:null,sky:rules.skyTurns});
+    log(s,p.name+' 被皮搋子顶上了天！');
+  }
+}
+
+function take(s,id,index,discard=true) {
+  const hand=s.players[id].hand;
+  requireRule(Number.isInteger(index) && Boolean(hand[index]),'请选择有效手牌');
+  const [card]=hand.splice(index,1);
+  if(discard) s.deck.discard.push(card.key);
+  return card;
+}
+
+function openChest(s,id,rng) {
+  const solo=s.players.filter(p=>p.alive).length===1;
+  event(s,'chestOpen',{pos:s.chest,id,solo});
+  if(s.settings.chestStops)s.steps=0;
+  if(solo) {
+    s.endgameOpens++;
+    if(s.settings.frenzy&&!s.frenzy&&s.endgameOpens>=rules.frenzy.threshold) {
+      s.frenzy=true;
+      event(s,'frenzy',{id});
+      log(s,'小鸟狂暴了！');
+    }
+  }
+  s.chest=null;
+  s.refresh=id;
+  log(s,name(s,id)+' 打开了宝箱。');
+  const opening=receivePlayerCard(s,id,rng,solo);
+  const discard=opening.at(-1)?.kind==='discard'?opening.pop():null;
+  opening.push({kind:'birdDraw',pressure:solo});
+  if(discard)opening.push(discard);
+  s.queue.unshift(...opening);
+}
+
+function receivePlayerCard(s,id,rng,solo=false){
+  const key=draw(s.deck,playerCardsForSettings(s.settings),2,rng);
+  const opening=[];
+  const p=s.players[id];
+  if (cards[key][1]==='weapon') {
+    event(s,'weaponDraw',{id,solo,equipped:!p.weapon});
+    if (p.weapon) opening.push({kind:'weapon',id,key});
+    else {
+      equip(p,key);
+      log(s,p.name+' 装备了'+cards[key][0]+'。');
+    }
+  } else if(cards[key][1]==='misfortune'){
+    s.deck.discard.push(key);
+    event(s,'misfortune',{id,card:key});
+    log(s,p.name+' 抽到「'+cards[key][0]+'」。');
+    if(key==='brokenPack'&&p.hand.length) opening.push({kind:'forcedDiscard',id,remaining:Math.min(2,p.hand.length)});
+    if(key==='wreck')destroyWeapon(s,id);
+    if(key==='surprise')opening.push({kind:'birdDraw'});
+  } else {
+    p.hand.push({key,uses:!s.settings.tabletop&&cards[key][1]==='defense'?cards[key][5]:1});
+    if(s.settings.tabletop)event(s,'privateDraw',{id,card:key,category:physicalCardInfo(key)[1]});
+    if(cards[key][1]==='ammo') event(s,'ammoDraw',{id,ammo:key,match:ammoPairings[p.weapon]?.[key]==='matched'});
+  }
+  if(!s.settings.tabletop&&(cards[key][1]==='weapon'||pairing(s,p,key)))opening.push({kind:'chestShot',id});
+  if(p.hand.length>rules.hand) opening.push({kind:'discard',id});
+  return opening;
+}
+
+function enter(s,id,to,rng,depth=0) {
+  if (depth>board(s).nodes.length) return true;
+  const p=s.players[id];
+  const from=p.pos;
+  const trap=s.traps.find(t=>t.pos===to);
+  const effect=trap&&(positionRules[trap.key]?.trap??trap.key);
+  if (effect==='barricade') {
+    event(s,'collision',{id,pos:to,cause:'trap'});
+    spendTrap(s,trap);
+    return true;
+  }
+  p.pos=to;
+  event(s,'walk',{id,from,to});
+  if (trap) {
+    spendTrap(s,trap);
+    if (effect==='clamp'||effect==='mimic') p.skip=Math.max(p.skip,1);
+    if (effect==='glue') p.glue=true;
+    if (effect==='bell') queue(s,'birdDraw');
+    if (effect==='pickpocket' && p.hand.length) take(s,id,pick(p.hand.map((_,i)=>i),rng));
+  }
+  if(s.chest===to){
+    openChest(s,id,rng);
+    if(s.settings.chestStops)return true;
+  }
+  if (effect==='spring'||effect==='banana') {
+    const choices=board(s).walking[to].filter(n=>vacant(s,n));
+    const a=node(s,from), b=node(s,to);
+    const dest=effect==='spring'?(s.settings.tabletop?choices.slice().sort((a,b)=>a-b)[0]:pick(choices,rng)):choices.find(n=>{
+      const c=node(s,n);
+      return a && c.row-b.row===b.row-a.row && c.col-b.col===b.col-a.col;
+    });
+    if(dest!==undefined) enter(s,id,dest,rng,depth+1);
+    return true;
+  }
+  return ['clamp','mimic','bell','stop'].includes(effect);
+}
+
+function spendTrap(s,trap) {
+  event(s,'trapTriggered',{pos:trap.pos});
+  log(s,'第 '+trap.pos+' 格触发了陷阱。');
+  trap.uses--;
+  if (!trap.uses) {
+    s.traps.splice(s.traps.indexOf(trap),1);
+    s.deck.discard.push(trap.key);
+  }
+}
+
+function advanceTurn(s,rng) {
+  if (s.players.every(p=>!p.alive)) return roundOver(s);
+  const n=s.players.length;
+  for(let i=0;i<n*4;i++) {
+    s.turn=(s.turn+1)%n;
+    const p=s.players[s.turn];
+    if(!p.alive) continue;
+    s.tick++;
+    for(const unit of s.players){
+      unit.deployed=unit.deployed.filter(card=>{
+        if(card.expires>s.tick)return true;
+        s.deck.discard.push(card.key);
+        return false;
+      });
+    }
+    event(s,'turn',{id:s.turn});
+    s.traps=s.traps.filter(t=>{
+      if(t.expires>s.tick) return true;
+      s.deck.discard.push(t.key);
+      return false;
+    });
+    if(p.sky>0) {
+      p.sky--;
+      log(s,p.name+' 在天空度过一回合。');
+      continue;
+    }
+    if(p.pos===null) {
+      const distances=routeDistances(board(s),p.landing);
+      const options=openSquares(s).sort((a,b)=>(distances.get(a)??Infinity)-(distances.get(b)??Infinity)||a-b);
+      p.pos=options[0];
+      event(s,'land',{id:s.turn,to:p.pos,col:p.skyColumn});
+      p.landing=null;
+      delete p.skyColumn;
+      log(s,p.name+' 回到第 '+p.pos+' 格。');
+      if(s.chest===p.pos) openChest(s,s.turn,rng);
+      if(s.queue.length||autoShot(s)!==null) {
+        s.resume='land';
+        return settle(s,rng);
+      }
+    }
+    if(p.skip) {
+      p.skip--;
+      log(s,p.name+' 跳过行动。');
+      continue;
+    }
+    setPhase(s,'action');
+    return;
+  }
+  throw new Error('无法推进回合');
+}
+
+function settle(s,rng) {
+  while (s.queue.length && s.winner===null) {
+    const step=s.queue.shift();
+    if(step.kind==='chestShot') {
+      const shot=autoShot(s,step.id);
+      if(shot) fire(s,shot.id,shot.index,null,true);
+    }
+    if(step.kind==='weaponWear') wearWeapon(s,step);
+    if(step.kind==='supply')s.queue.unshift(...receivePlayerCard(s,step.id,rng));
+    if(step.kind==='physicalBirdDraw'&&(!step.requiresRage||s.birdStatus.rage))physicalBirdCard(s,rng);
+    if(step.kind==='forcedDiscard'&&s.players[step.id].hand.length){
+      s.pending=step;
+      return setPhase(s,'forcedDiscard',step.id);
+    }
+    if(step.kind==='forcedFire'&&shootingChoices(s,step.id).length){
+      s.pending=step;
+      return setPhase(s,'forcedFire',step.id);
+    }
+    if(step.kind==='birdDraw') birdDraw(s,rng,step.pressure);
+    if(step.kind==='bird') birdAction(s,step.type,step.col,rng,step.originCol);
+    if (step.kind==='damage' && s.players[step.id].alive) {
+      const deployed=s.players[step.id].deployed;
+      const active=s.settings.tabletop?deployed.findIndex(card=>activeDefense[card.key]?.includes(step.type)):-1;
+      if(active>=0){
+        s.deck.discard.push(deployed.splice(active,1)[0].key);
+        event(s,'defense',{id:step.id,cause:step.type,deployed:true});
+        continue;
+      }
+      if (defenseChoices(s,step).length) {
+        s.pending=step;
+        return setPhase(s,'defense',step.id);
+      }
+      damage(s,step);
+    }
+    if (step.kind==='weapon' || (step.kind==='discard' && s.players[step.id].hand.length>rules.hand && discardChoices(s,step.id).length)) {
+      s.pending=step;
+      return setPhase(s,step.kind,step.id);
+    }
+    if (step.kind==='birdHit') {
+      const count=s.eliminated.length-step.before;
+      const living=s.players.filter(p=>p.alive).length;
+      score(s,step.id,s.settings.fastDuelScoring&&s.players.length===2?(living===1?3:2):1+count);
+      if(s.winner===null && rules.roundOnBirdHit) s.roundAfterMove=true;
+    }
+  }
+  if (s.winner!==null) return;
+  if (s.players.every(p=>!p.alive)) return roundOver(s);
+  // A chest already claimed during this move keeps its replacement pending until the move ends.
+  if(s.resume==='move') {
+    if(s.players[s.turn].alive && s.steps>0 && legalMoves(s,s.turn).length) return setPhase(s,'move');
+    s.resume=null;
+    s.steps=0;
+  }
+  if(s.roundAfterMove) return roundOver(s);
+  const shot=autoShot(s);
+  if(shot) {
+    fire(s,shot.id,shot.index,null,true);
+    return settle(s,rng);
+  }
+  const overflow=s.players.findIndex(p=>p.hand.length>rules.hand);
+  if(overflow>=0) return setPhase(s,'discard',overflow);
+  if (s.refresh!==null) {
+    s.steps=0;
+    const id=s.eliminated.length?s.eliminated[s.chestOff++%s.eliminated.length]:s.refresh;
+    s.refresh=null;
+    return setPhase(s,'chest',id);
+  }
+  const resumeLanding=s.resume==='land'||s.resume==='opening';
+  s.resume=null;
+  s.steps=0;
+  const next=s.players[s.turn];
+  if(resumeLanding && next.alive && next.pos!==null) {
+    if(!next.skip) return setPhase(s,'action');
+    next.skip--;
+  }
+  advanceTurn(s,rng);
+}
+
+function legalMoves(s,id) {
+  const p=s.players[id];
+  return (board(s).walking[p.pos]??[]).filter(to=>vacant(s,to));
+}
+
+function birdHit(s,id,before=s.eliminated.length) {
+  s.birdMood='fall';
+  event(s,'birdHit',{id});
+  log(s,name(s,id)+' 击中了小鸟！');
+  queue(s,'birdHit',{id,before});
+}
+
+const pairing=(s,p,key)=>key==='penetrator'&&!s.settings.penetration?undefined:ammoPairings[p.weapon]?.[key];
+
+function autoShot(s,id=s.turn) {
+  const p=s.players[id];
+  if(!s.settings.autoFire||s.attackAt[id]===s.tick||!p.alive||p.pos===null) return null;
+  const index=p.hand.findIndex(c=>pairing(s,p,c.key));
+  return index<0?null:{id,index};
+}
+
+function discardChoices(s,id) {
+  const queued=autoShot(s,id)?.index;
+  return s.players[id].hand.flatMap((_,i)=>i===queued?[]:[i]);
+}
+
+function destroyWeapon(s,id){
+  const p=s.players[id];
+  if(!p.weapon)return;
+  s.deck.discard.push(p.weapon);
+  p.weapon=null;
+  p.weaponUses=null;
+}
+
+function birdShotPath(s,id,key){
+  const p=s.players[id], map=board(s);
+  if(!p.alive||p.pos===null||!((p.weapon==='pistol'&&key==='bullet')||(p.weapon==='bow'&&key==='arrow')))return null;
+  const n=node(s,p.pos);
+  const path={from:n.id,col:s.bird,clear:false};
+  if(n.col!==s.bird)return {...path,reason:'column'};
+  if(p.weapon==='bow'&&n.row!==0)return {...path,reason:'range'};
+  if(p.deployed.some(d=>d.key==='cover'))return {...path,reason:'rock',blocked:n.id};
+  for(let row=n.row-1;row>=0;row--){
+    const square=map.nodes[row*map.size+n.col];
+    if(occupant(s,square.id)>=0)return {...path,reason:'player',blocked:square.id};
+    if(square.obstacle||square.blocksSight)return {...path,reason:'rock',blocked:square.id};
+  }
+  const flyer=s.players.findIndex(unit=>unit.alive&&unit.pos===null&&unit.skyColumn===n.col);
+  if(flyer>=0)return {...path,reason:'player',airborne:flyer};
+  return {...path,clear:true};
+}
+
+const sightReason={column:'射手与小鸟不在同一纵列',range:'弓只能在最上排射击小鸟',player:'射击路线被玩家挡住',rock:'射击路线被掩体挡住'};
+
+function shootingChoices(s,id){
+  const p=s.players[id];
+  if(!p.alive||p.pos===null||!p.weapon||s.attackAt[id]===s.tick)return [];
+  const spot=node(s,p.pos), rival=s.players[1-id];
+  return p.hand.flatMap(({key},index)=>{
+    if(!pairing(s,p,key))return [];
+    const sight=s.settings.lineOfSight?birdShotPath(s,id,key):null;
+    if(p.weapon==='pistol'&&key==='bullet'&&(spot.col!==s.bird||sight&&!sight.clear))return [];
+    if(p.weapon==='bow'&&key==='arrow'){
+      const targets=[];
+      if(spot.row===0&&spot.col===s.bird&&!p.deployed.some(d=>d.key==='cover')&&(!sight||sight.clear))targets.push('bird');
+      if(rival.pos!==null&&linked(s,p.pos,rival.pos))targets.push('opponent');
+      return targets.length?[{index,targets}]:[];
+    }
+    return [{index,targets:[null]}];
+  });
+}
+
+function wearWeapon(s,{id,weapon}) {
+  const p=s.players[id];
+  const remaining=s.settings.consumeWeapon?0:weaponRemaining(p)-1;
+  p.weaponUses=remaining||null;
+  if(!remaining){
+    destroyWeapon(s,id);
+    log(s,p.name+' 的'+cards[weapon][0]+'耐久耗尽，已弃置。');
+  }
+  event(s,'weaponWear',{id,weapon,remaining});
+}
+
+function fire(s,id,index,target,automatic=false) {
+  const p=s.players[id];
+  const key=p.hand[index]?.key;
+  requireRule(p.pos!==null && p.weapon && cards[key]?.[1]==='ammo','必须在地面装备武器并选择弹药');
+  const weapon=p.weapon;
+  const sight=s.settings.lineOfSight?birdShotPath(s,id,key):null;
+  if(sight&&(weapon==='pistol'||target==='bird'))requireRule(sight.clear,sightReason[sight.reason]);
+  if(s.settings.tabletop)requireRule(shootingChoices(s,id).some(choice=>choice.index===index&&choice.targets.includes(target??null)),'当前无法用这张弹药攻击');
+  if(key==='penetrator') requireRule(pairing(s,p,key),'穿透弹实验仅支持手枪');
+  const a=node(s,p.pos);
+  const opponent=s.players[1-id];
+  const above=a.row>0 && opponent.pos===p.pos-board(s).size;
+  if (weapon==='bow' && key==='plunger') requireRule(rules.bowPlunger==='miss','弓＋皮搋子的原始规则待确认');
+  if (weapon==='bow' && key==='arrow') {
+    const reaches=(from,to,left)=>left>0 && (linked(s,from,to) || board(s).walking[from].some(next=>reaches(next,to,left-1)));
+    const rivalInRange=opponent.pos!==null && reaches(p.pos,opponent.pos,rules.bowRange);
+    if(automatic) target=a.row===0&&a.col===s.bird?'bird':rivalInRange?'opponent':null;
+    else {
+      requireRule(target==='bird' || target==='opponent','请选择攻击目标');
+      if(target==='bird') requireRule(a.row===0,'弓只能在最上排瞄准小鸟');
+      else requireRule(rivalInRange,'对手超出弓箭射程');
+    }
+  }
+  take(s,id,index);
+  if(automatic||s.settings.tabletop)s.attackAt[id]=s.tick;
+  const outcome=pairing(s,p,key)??'blank';
+  const weaponConsumed=Boolean(s.settings.consumeWeapon||weaponRemaining(p)===1);
+  event(s,'shot',{id,weapon,ammo:key,outcome,automatic,weaponConsumed,from:p.pos,solo:s.eliminated.length===1});
+  log(s,p.name+(automatic?' 自动触发 ':' 使用 ')+cards[weapon][0]+'＋'+cards[key][0]+'。');
+  const after=s.queue;
+  s.queue=[];
+  const blocked=s.settings.tabletop&&(p.deployed.some(d=>d.key==='cover')||board(s).nodes.some(n=>n.col===a.col&&n.row<a.row&&n.obstacle));
+  if(s.settings.tabletop&&key==='bullet'&&blocked)log(s,'向上的子弹被掩体阻挡。');
+  if(weapon==='pistol' && key==='arrow') {
+    p.skip=Math.max(p.skip,1);
+    log(s,'炸膛！下回合停滞。');
+  } else if(weapon==='pistol' && key==='bullet' && s.bird===a.col && !blocked) birdHit(s,id);
+  else if(weapon==='pistol' && key==='plunger' && above && !(s.settings.tabletop&&p.deployed.some(d=>d.key==='cover'))) queue(s,'damage',{id:1-id,type:'plunger',effect:'sky',source:p.pos});
+  else if(weapon==='bow' && key==='arrow' && target==='bird' && a.col===s.bird) birdHit(s,id);
+  else if(weapon==='bow' && key==='arrow' && target==='opponent') queue(s,'damage',{id:1-id,type:'arrow',effect:'eliminate',source:p.pos});
+  else if(key==='penetrator') {
+    const hit=opponent.alive&&opponent.pos!==null&&node(s,opponent.pos).col===a.col;
+    const bird=s.bird===a.col;
+    event(s,'penetration',{id,col:a.col,from:p.pos,targets:hit?[opponent.pos]:[],bird});
+    if(hit) queue(s,'damage',{id:1-id,type:'arrow',effect:'eliminate',source:p.pos});
+    if(bird) birdHit(s,id);
+    if(!hit&&!bird)log(s,'穿透弹没有命中目标。');
+  } else log(s,'攻击落空。');
+  const scoring=s.queue.filter(step=>step.kind==='birdHit');
+  s.queue=s.queue.filter(step=>step.kind!=='birdHit');
+  queue(s,'weaponWear',{id,weapon});
+  s.queue.push(...scoring,...after);
+}
+
+function tileRow(map,pos){
+  const row=map.nodes[pos-1]?.row;
+  return row===undefined?null:row===0?'top':row===map.size-1?'bottom':'middle';
+}
+
+function trapPlacementOptions(s,id,key){
+  const required=positionRules[key]?.row;
+  if(required&&tileRow(board(s),s.players[id].pos)!==required)return [];
+  return openSquares(s).filter(pos=>(!required||tileRow(board(s),pos)===required)&&pos!==s.chest&&!s.traps.some(t=>t.pos===pos));
+}
+
+function layTrap(s,id,key,index,pos){
+  requireRule(trapPlacementOptions(s,id,key).includes(pos),'请选择所在层内没有宝箱或陷阱的合法空格');
+  take(s,id,index,false);
+  s.traps.push({key,pos,owner:id,uses:cards[key][4],expires:s.tick+cards[key][5]});
+  log(s,name(s,id)+' 在第 '+pos+' 格布下陷阱。');
+}
+
+function usePositionCard(s,id,c,key,rng){
+  const rule=positionRules[key];
+  requireRule(tileRow(board(s),s.players[id].pos)===rule.row,'此牌只能在'+rowLabels[rule.row]+'使用');
+  if(rule.trap)return layTrap(s,id,key,c.index,c.pos);
+  if(key==='skyBait'){
+    const other=s.players[1-id],col=other.pos===null?other.skyColumn:node(s,other.pos).col;
+    requireRule(other.alive&&col!==undefined,'对手没有可引导的纵列');
+    requireRule(!s.birdStatus.fixed||s.bird===col,'小鸟固定在另一列，无法引导');
+    moveBird(s,col);
+    physicalBirdCard(s,rng,'egg');
+  }
+  take(s,id,c.index);
+  if(rule.draw)for(let n=0;n<rule.draw;n++)queue(s,'supply',{id});
+  event(s,'physicalCard',{id,card:key});
+  log(s,name(s,id)+' 使用「'+cards[key][0]+'」。');
+}
+
+function usePhysicalCard(s,id,c,key,rng){
+  const other=s.players[1-id];
+  if(key==='fly')requireRule(c.direction===-1||c.direction===1,'请选择向左或向右');
+  if(['fly','redirect'].includes(key))requireRule(!s.birdStatus.fixed,'小鸟仍被固定');
+  if(key==='redirect')requireRule(other.alive&&other.pos!==null,'对手需要在地面');
+  if(key==='disarm')requireRule(other.alive&&other.weapon,'对手没有可摧毁的装备');
+  if(key==='forcedDiscard')requireRule(other.alive&&other.hand.length,'对手没有手牌');
+  if(key==='misfire')requireRule(s.settings.tabletopExperiment&&other.alive&&other.pos!==null&&other.weapon,'需要指定在地面且持有武器的对手');
+  take(s,id,c.index);
+  log(s,name(s,id)+' 使用「'+cards[key][0]+'」。');
+  if(key==='feed')s.birdStatus.fixed=tabletopRules.feedActions;
+  if(key==='fly')moveBird(s,clampColumn(s,s.bird+c.direction));
+  if(key==='demandEgg')physicalBirdCard(s,rng,'egg');
+  if(key==='anger')queue(s,'birdDraw');
+  if(key==='redirect')moveBird(s,node(s,other.pos).col);
+  if(key==='disarm')destroyWeapon(s,1-id);
+  if(key==='forcedDiscard')queue(s,'forcedDiscard',{id:1-id,remaining:1});
+  if(key==='misfire')queue(s,'forcedFire',{id:1-id});
+  event(s,'physicalCard',{id,card:key});
+}
+
+function escapeAttack(s,hit,pos){
+  const p=s.players[hit.id];
+  requireRule(legalMoves(s,hit.id).includes(pos),'请选择相邻、未占用的可通行格');
+  const from=p.pos;
+  p.pos=pos;
+  event(s,'walk',{id:hit.id,from,to:pos});
+  let targets=[];
+  if(hit.type==='bomb') targets=hit.affected?.includes(pos)?[hit.id]:[];
+  else if(hit.type==='arrow') targets=hit.source!==undefined&&linked(s,hit.source,pos)?[hit.id]:[];
+  else if(hit.type==='plunger') targets=pos===hit.source-board(s).size?[hit.id]:[];
+  else if(hit.type==='lead'||hit.type==='pierce') targets=node(s,pos).col===hit.col?[hit.id]:[];
+  else if(hit.col!==undefined){
+    const target=eggTarget(s,hit.col,hit.type).id;
+    if(target!==undefined)targets=[target];
+  }
+  s.queue.unshift(...targets.map(id=>({...hit,id,escaped:true})));
+  return targets.length===0;
+}
+
+function useCard(s,id,c,rng) {
+  const p=s.players[id], other=s.players[1-id];
+  const key=p.hand[c.index]?.key;
+  const pos=c.pos;
+  if(s.settings.tabletop&&cards[key]?.[1]==='function'&&positionRules[key])return usePositionCard(s,id,c,key,rng);
+  if(s.settings.tabletop&&['feed','fly','demandEgg','anger','redirect','disarm','forcedDiscard','misfire'].includes(key))return usePhysicalCard(s,id,c,key,rng);
+  requireRule(cards[key]?.[1]==='function','请选择功能卡');
+  if(s.settings.tabletop)requireRule(key==='steal','该功能牌不在当前规则内');
+  if(key==='swap') requireRule(p.pos!==null && other.pos!==null,'双方必须在地面');
+  if(key==='push') requireRule(vacant(s,pos) && linked(s,other.pos,pos),'对手只能移至线路相连的空格');
+  if(key==='feed'||key==='sock') requireRule(c.direction===-1||c.direction===1,'请选择方向');
+  if(key==='steal') requireRule(other.alive&&other.hand.length,'对手没有手牌');
+  if(key==='remote') requireRule(rules.dice.includes(c.value),'请选择有效骰点');
+  if(key==='relocate') requireRule(s.chest!==null && chestOptions(s,s.chest).includes(pos),'请选择未被占据的合法空格');
+  take(s,id,c.index);
+  log(s,p.name+' 使用「'+cards[key][0]+'」。');
+  if(key==='swap') [p.pos,other.pos]=[other.pos,p.pos];
+  if(key==='push') { if(other.glue) other.glue=false; enter(s,1-id,pos,rng); }
+  if(key==='feed'||key==='sock') moveBird(s,clampColumn(s,s.bird+c.direction*(key==='feed'?rules.feedDistance:rules.sockDistance)));
+  if(key==='steal') p.hand.push(take(s,1-id,Math.floor(rng()*other.hand.length),false));
+  if(key==='remote') p.remote=c.value;
+  if(key==='playdead') p.guard=true;
+  if(key==='relocate') s.chest=pos;
+}
+
+function act(previous,id,c,rng=Math.random) {
+  requireRule(c && typeof c.type==='string','行动无效');
+  requireRule(id===0||id===1,'玩家无效');
+  const s=structuredClone(previous);
+  s.events=[];
+  const p=s.players[id];
+  const complete=()=>{s.version++; return s;};
+  if(c.type==='restart' && s.phase==='won' && id===0) {
+    resetRound(s,true);
+    return complete();
+  }
+  requireRule(s.actor===id,'请等待对方完成操作');
+  if(s.phase==='round') {
+    requireRule(c.type==='continue','请开始下一小局');
+    resetRound(s,false);
+    return complete();
+  }
+  if(s.phase==='spawn') {
+    requireRule(c.type==='spawn' && vacant(s,c.pos),'请选择无人占用的出生格');
+    p.pos=c.pos;
+    if(id===0) setPhase(s,'spawn',1);
+    else {
+      if(!s.settings.tabletop)s.chest=pick(chestOptions(s),rng);
+      s.turn=rules.alternateOpener?(s.round-1)%s.players.length:0;
+      event(s,'turn',{id:s.turn});
+      setPhase(s,'action');
+      if(s.settings.tabletop){
+        s.resume='opening';
+        setPhase(s,'chest');
+      }
+      if(autoShot(s)) {
+        s.resume='opening';
+        settle(s,rng);
+      }
+    }
+    return complete();
+  }
+  if(s.phase==='action') {
+    requireRule(p.pos!==null,'滞空玩家不能执行主动行动');
+    s.resume=null;
+    s.birdMood='idle';
+    if(c.type==='roll') {
+      requireRule(p.pos!==null,'天空状态无法移动');
+      const faces=diceFor(s);
+      const roll=faces.includes(p.remote)?p.remote:pick(faces,rng);
+      s.rolled=roll;
+      event(s,'roll',{id,value:roll});
+      s.steps=p.glue?1:roll;
+      p.remote=null;
+      p.glue=false;
+      log(s,p.name+' 投出 '+roll+' 点，可走 '+s.steps+' 步。');
+      if (legalMoves(s,id).length) { setPhase(s,'move'); return complete(); }
+      log(s,p.name+' 被挡住了，只能原地结束本轮。');
+    } else if(c.type==='fire') {
+      requireRule(!s.settings.autoFire,'当前使用自动射击，弹药会在动作结束后结算');
+      fire(s,id,c.index,c.target);
+    }
+    else if(c.type==='card') useCard(s,id,c,rng);
+    else if(c.type==='deploy'){
+      const key=p.hand[c.index]?.key;
+      requireRule(s.settings.tabletop&&Object.hasOwn(activeDefense,key)&&!p.deployed.length,'仅能部署一张普通防御');
+      take(s,id,c.index,false);
+      p.deployed.push({key,expires:s.tick+tabletopRules.defenseTurns});
+      event(s,'deploy',{id,card:key});
+      log(s,p.name+' 部署了「'+cards[key][0]+'」。');
+    }
+    else if(c.type==='trap') {
+      const key=p.hand[c.index]?.key;
+      requireRule(cards[key]?.[1]==='trap','请选择陷阱牌');
+      layTrap(s,id,key,c.index,c.pos);
+    } else throw new RuleError('请选择一种主动行动');
+  } else if(s.phase==='move') {
+    requireRule(c.type==='move' && legalMoves(s,id).includes(c.pos),'只能沿线路走到相邻空格');
+    s.steps--;
+    s.resume=enter(s,id,c.pos,rng)?null:'move';
+  } else if(s.phase==='chest') {
+    requireRule(c.type==='chest' && chestOptions(s).includes(c.pos),'请选择未被占据的合法空格');
+    s.chest=c.pos;
+    event(s,'chestPlaced',{pos:c.pos});
+    log(s,p.name+' 将宝箱放在第 '+c.pos+' 格。');
+  } else if(s.phase==='forcedDiscard') {
+    requireRule(c.type==='discard','请选择要弃置的手牌');
+    take(s,id,c.index);
+    const remaining=s.pending.remaining-1;
+    delete s.pending;
+    if(remaining>0&&p.hand.length)s.queue.unshift({kind:'forcedDiscard',id,remaining});
+  } else if(s.phase==='forcedFire') {
+    requireRule(c.type==='fire','请选择弹药与攻击目标');
+    delete s.pending;
+    fire(s,id,c.index,c.target);
+  } else if(s.phase==='defense') {
+    requireRule(c.type==='defense','请结算防御');
+    const hit=s.pending;
+    delete s.pending;
+    if(c.index===null) damage(s,hit);
+    else {
+      requireRule(defenseChoices(s,hit).includes(c.index),'防御卡无法抵挡此攻击');
+      const defenseCard=c.index===-1?'playdead':p.hand[c.index].key;
+      let blocked=true;
+      if(s.settings.tabletop){
+        take(s,id,c.index);
+        if(defenseCard==='escape')blocked=escapeAttack(s,hit,c.pos);
+      } else if(c.index===-1) p.guard=false;
+      else if(--p.hand[c.index].uses===0) take(s,id,c.index);
+      event(s,'defense',{id,cause:hit.type,card:defenseCard,blocked});
+      log(s,p.name+' 使用了即时防御。');
+    }
+  } else if(s.phase==='weapon') {
+    requireRule(c.type==='weapon' && typeof c.keep==='boolean','请选择保留的武器');
+    const newKey=s.pending.key;
+    s.deck.discard.push(c.keep?p.weapon:newKey);
+    if(c.keep) equip(p,newKey);
+    log(s,p.name+' 保留了'+cards[p.weapon][0]+'。');
+    delete s.pending;
+  } else if(s.phase==='discard') {
+    requireRule(c.type==='discard'&&discardChoices(s,id).includes(c.index),'请选择一张未等待自动结算的手牌');
+    take(s,id,c.index);
+    delete s.pending;
+  } else throw new RuleError('当前不能操作');
+  settle(s,rng);
+  return complete();
+}
+
+function view(s,id) {
+  const players=s.players.map((p,i)=>{
+    const {hand,remote,landing,...publicPlayer}=p;
+    return {...publicPlayer,weaponUses:weaponRemaining(p),handCount:hand.length,...(id===i?{hand,remote}:{})};
+  });
+  const traps=s.traps.map(t=>id===t.owner?t:{pos:t.pos});
+  const choices=s.actor!==id?{}:{
+    move:s.phase==='move'?legalMoves(s,id):[],
+    chest:s.phase==='chest'?chestOptions(s):[],
+    relocate:s.phase==='action'&&s.chest!==null?chestOptions(s,s.chest):[],
+    defense:s.phase==='defense'?defenseChoices(s,s.pending):[],
+    discard:s.phase==='forcedDiscard'?s.players[id].hand.map((_,index)=>index):s.phase==='discard'?discardChoices(s,id):[],
+    shoot:['action','forcedFire'].includes(s.phase)&&s.settings.tabletop?shootingChoices(s,id):[],
+    sight:['action','forcedFire'].includes(s.phase)&&s.settings.lineOfSight?s.players[id].hand.map(c=>birdShotPath(s,id,c.key)):[],
+    place:s.phase==='action'?s.players[id].hand.map(c=>cards[c.key][1]==='trap'||positionRules[c.key]?.trap?trapPlacementOptions(s,id,c.key):[]):[],
+    escape:s.phase==='defense'?legalMoves(s,id):[],
+    weapon:s.phase==='weapon'?s.pending.key:null,
+  };
+  const {map,round,turn,actor,phase,chest,bird,birdMood,log:history,steps,rolled,winner,version}=s;
+  return {map,round,turn,actor,phase,chest,bird,birdMood,log:history,steps,rolled,winner,version,birdStatus:s.birdStatus,dice:diceFor(s),tick:s.tick,targetScore:targetScore(s),players,traps,choices,settings:s.settings,frenzy:s.frenzy,endgameOpens:s.endgameOpens,events:(s.events??[]).filter(e=>!['ammoDraw','privateDraw'].includes(e.type)||e.id===id).map(e=>e.type==='defense'&&e.id!==id?{type:e.type,id:e.id,cause:e.cause}:e)};
+}
+
+const dicePhysicalFacings=[[0,0],[-90,0],[0,-90],[0,90],[90,0],[0,180]];
+const diceFaceValues=[1,2,3,3,2,1];
+const diceDots=[[],[4],[0,8],[0,4,8]];
+const diceOrientation=(a,b)=>'rotateX('+a+'deg) rotateY('+b+'deg)';
+
+// A rounded ivory shell sized inside the original 88 px cube. Flat pip faces and
+// bevels share their vertices, so the silhouette stays rounded during the roll.
+const diceRadius=16, diceCore=44-diceRadius, diceBevelSegments=4;
+const diceAdd=(a,b)=>a.map((v,i)=>v+b[i]);
+const diceSub=(a,b)=>a.map((v,i)=>v-b[i]);
+const diceScale=(a,s)=>a.map(v=>v*s);
+const diceDot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+const diceUnit=a=>diceScale(a,1/Math.hypot(...a));
+const diceCross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
+const diceTone=normal=>{
+  const light=diceDot(normal,[.37,-.75,.26]);
+  const weight=Math.max(0,Math.min(1,.56+light*.50));
+  return 'rgb('+[218+37*weight,176+78*weight,131+114*weight].map(Math.round).join(',')+')';
+};
+const diceNumber=v=>Number(v.toFixed(4));
+function diceBevelPatch(vertices){
+  let [a,b,c]=vertices;
+  let u=diceUnit(diceSub(b,a)), normal=diceUnit(diceCross(u,diceSub(c,a)));
+  if(diceDot(a,normal)<0){
+    vertices=[a,...vertices.slice(1).reverse()];
+    [a,b,c]=vertices;
+    u=diceUnit(diceSub(b,a));
+    normal=diceUnit(diceCross(u,diceSub(c,a)));
+  }
+  const v=diceCross(normal,u);
+  const coords=vertices.map(point=>{
+    const delta=diceSub(point,a);
+    return [diceDot(delta,u),diceDot(delta,v)];
+  });
+  const x=Math.min(...coords.map(p=>p[0])),y=Math.min(...coords.map(p=>p[1]));
+  const w=Math.max(...coords.map(p=>p[0]))-x,h=Math.max(...coords.map(p=>p[1]))-y;
+  // Small overlaps cover the subpixel gaps between separately painted CSS planes.
+  const overlap=.86;
+  const origin=diceAdd(a,diceAdd(diceScale(u,x-overlap),diceScale(v,y-overlap)));
+  const matrix=[...u,0,...v,0,...normal,0,...origin,1].map(diceNumber).join(',');
+  const clip=coords.map(p=>diceNumber((p[0]-x)*(w+2*overlap)/w)+'px '+diceNumber((p[1]-y)*(h+2*overlap)/h)+'px').join(',');
+  return '<i class="dice-bevel" style="width:'+diceNumber(w+2*overlap)+'px;height:'+diceNumber(h+2*overlap)+'px;background:'+diceTone(normal)+
+    ';clip-path:polygon('+clip+');transform:matrix3d('+matrix+')"></i>';
+}
+
+function diceRoundedShell(patch=diceBevelPatch){
+  let shell='';
+  for(const i of [0,1,2]) for(let j=i+1;j<3;j++) for(const a of [-1,1]) for(const b of [-1,1]){
+    const depthAxis=3-i-j;
+    const edgePoint=(s,end)=>{
+      const t=s/diceBevelSegments, arc=diceUnit([1-t,t]);
+      const p=[0,0,0];
+      p[i]=a*(diceCore+diceRadius*arc[0]);
+      p[j]=b*(diceCore+diceRadius*arc[1]);
+      p[depthAxis]=end*diceCore;
+      return p;
+    };
+    for(let s=0;s<diceBevelSegments;s++){
+      shell+=patch([edgePoint(s,-1),edgePoint(s+1,-1),edgePoint(s+1,1),edgePoint(s,1)]);
+    }
+  }
+  for(const x of [-1,1]) for(const y of [-1,1]) for(const z of [-1,1]){
+    const point=(i,j)=>diceUnit([i,j,diceBevelSegments-i-j]).map((v,k)=>(diceCore+diceRadius*v)*[x,y,z][k]);
+    for(let i=0;i<diceBevelSegments;i++) for(let j=0;j<diceBevelSegments-i;j++){
+      shell+=patch([point(i,j),point(i+1,j),point(i,j+1)]);
+      if(i+j+2<=diceBevelSegments) shell+=patch([point(i+1,j),point(i+1,j+1),point(i,j+1)]);
+    }
+  }
+  return shell;
+}
+const diceShell=dicePhysicalFacings.map(([a,b])=>'<i class="dice-shell-inner" style="background:'+diceFaceTone(a,b)+
+  ';transform:'+diceOrientation(-a,-b)+' translateZ(36px)"></i>').join('')+diceRoundedShell();
+function diceFaceTone(a,b){
+  const pitch=-a*Math.PI/180,yaw=-b*Math.PI/180;
+  return diceTone([Math.sin(yaw),-Math.sin(pitch)*Math.cos(yaw),Math.cos(pitch)*Math.cos(yaw)]);
+}
+
+const diceV25Defs=`<linearGradient id="dice25-metal" x2=".15" y2="1"><stop stop-color="#fff0b0"/><stop offset=".27" stop-color="#dcaa61"/><stop offset=".58" stop-color="#f8cf86"/><stop offset="1" stop-color="#a45d30"/></linearGradient>
+<radialGradient id="v26-dice-shadow"><stop stop-color="#29160f" stop-opacity=".65"/><stop offset=".64" stop-color="#321b14" stop-opacity=".48"/><stop offset="1" stop-color="#321b14" stop-opacity="0"/></radialGradient>
+<linearGradient id="dice25-press" x2=".15" y2="1"><stop stop-color="#e29856"/><stop offset=".22" stop-color="#bb5d42"/><stop offset="1" stop-color="#863c2e"/></linearGradient>`;
+
+const diceSvgBevels=[];
+diceRoundedShell(vertices=>{
+  let normal=diceUnit(diceCross(diceSub(vertices[1],vertices[0]),diceSub(vertices[2],vertices[0])));
+  if(diceDot(vertices[0],normal)<0)normal=diceScale(normal,-1);
+  diceSvgBevels.push({vertices,normal});
+  return '';
+});
+
+function diceRotation(pitch,yaw) {
+  const rx=pitch*Math.PI/180, ry=yaw*Math.PI/180;
+  const [cx,sx,cy,sy]=[Math.cos(rx),Math.sin(rx),Math.cos(ry),Math.sin(ry)];
+  return ([x,y,z])=>{
+    const depth=z*cy-x*sy;
+    return [x*cy+z*sy,y*cx-depth*sx,y*sx+depth*cx];
+  };
+}
+const diceSvgFaces=dicePhysicalFacings.map(([a,b],index)=>{
+  const rotate=diceRotation(-a,-b);
+  const vertices=[[-diceCore,-diceCore,44],[diceCore,-diceCore,44],[diceCore,diceCore,44],[-diceCore,diceCore,44]].map(rotate);
+  return {vertices,normal:rotate([0,0,1]),pips:diceDots[diceFaceValues[index]].map(dot=>{
+    const x=(dot%3-1)*18.8,y=(Math.floor(dot/3)-1)*18.8;
+    return Array.from({length:16},(_,i)=>{
+      const angle=i*Math.PI/8;
+      return rotate([x+6.25*Math.cos(angle),y+6.25*Math.sin(angle),44.08]);
+    });
+  })};
+});
+const diceViewRotation=diceRotation(-23,28);
+const diceProject=([x,y,z])=>{
+  const scale=380/(380-z);
+  return (1045+x*scale).toFixed(2)+','+(955+y*scale).toFixed(2);
+};
+
+function diceSvgFrame(pitch,yaw) {
+  const rotate=diceRotation(pitch,yaw);
+  const view=point=>diceViewRotation(rotate(point));
+  return [...diceSvgBevels,...diceSvgFaces].flatMap(({vertices,normal,pips})=>{
+    const facing=view(normal);
+    if(facing[2]<=.01)return [];
+    const area=vertices.map(view);
+    const color=diceTone(diceRotation(18,-23)(facing));
+    const stone='<polygon points="'+area.map(diceProject).join(' ')+'" fill="'+color+'" stroke="'+color+'" stroke-width=".8" stroke-linejoin="round"/>';
+    const dots=(pips??[]).map(ring=>'<polygon points="'+ring.map(point=>diceProject(view(point))).join(' ')+'" fill="#4b3024" stroke="#7f573e" stroke-width=".65"/>').join('');
+    return [{depth:area.reduce((sum,p)=>sum+p[2],0)/area.length,markup:stone+dots}];
+  }).sort((a,b)=>a.depth-b.depth).map(face=>face.markup).join('');
+}
+const diceMobileFaces=dicePhysicalFacings.slice(0,3).map(pose=>diceSvgFrame(...pose));
+const diceUseNativeSvg=()=>typeof matchMedia==='function'&&matchMedia('(max-width: 800px), (pointer: coarse), (max-width: 1050px) and (max-height: 510px) and (orientation: landscape)').matches;
+
+function cubeMarkup(value=1){
+  const pose=dicePhysicalFacings[value-1];
+  return '<g data-component="dice" aria-label="骰子 '+value+' 点">'+
+    '<ellipse class="cube-shadow" cx="1054" cy="1007" rx="69" ry="23" fill="url(#v26-dice-shadow)"/>'+
+    (diceUseNativeSvg()?'<g class="solid-cube" data-renderer="svg" data-value="'+value+'" pointer-events="none">'+diceMobileFaces[value-1]+'</g>':
+    '<foreignObject x="972" y="895" width="146" height="143" pointer-events="none"><div class="cube-view" xmlns="http://www.w3.org/1999/xhtml"><div class="cube-angle"><div class="solid-cube" data-value="'+value+'" style="transform:'+diceOrientation(...pose)+'">'+
+    diceShell+dicePhysicalFacings.map(([a,b],index)=>'<div class="cube-face" data-pips="'+diceFaceValues[index]+'" style="--dice-ivory:'+diceFaceTone(a,b)+';transform:'+diceOrientation(-a,-b)+' translateZ(44px)">'+
+      Array.from({length:9},(_,i)=>'<i class="'+(diceDots[diceFaceValues[index]].includes(i)?'pip':'')+'"></i>').join('')+'</div>').join('')+
+    '</div></div></div></foreignObject>')+'</g>';
+}
+
+function rollButtonMarkup(enabled=true,masterFace=''){
+  if(masterFace) return '<g data-component="roll-button" data-press="roll" class="tap dice-press" role="button" tabindex="'+
+    (enabled?0:-1)+'" aria-disabled="'+(!enabled)+'" aria-label="掷骰子"><g class="dice-button-surface" pointer-events="none">'+masterFace+'</g>'+
+    '<rect x="1137" y="913" width="287" height="111" rx="51" fill="transparent" pointer-events="all"/></g>';
+  return '<g data-component="roll-button" data-press="roll" class="tap dice-press" role="button" tabindex="'+(enabled?0:-1)+'" aria-disabled="'+(!enabled)+'" aria-label="掷骰子">'+
+    '<rect x="1132" y="933" width="288" height="91" rx="44" fill="#362019" opacity=".75"/>'+
+    '<g class="dice-button-surface"><rect x="1134" y="919" width="282" height="96" rx="46" fill="#75452f" stroke="#48281d" stroke-width="5"/>'+
+    '<rect x="1140" y="919" width="270" height="83" rx="41" fill="url(#dice25-metal)" stroke="#efc284" stroke-width="2"/>'+
+    '<rect x="1151" y="930" width="248" height="62" rx="31" fill="url(#dice25-press)" stroke="#8c462f" stroke-width="3"/>'+
+    '<path d="M1174 940Q1179 935 1191 935H1354Q1371 935 1377 941" fill="none" stroke="#ffe5ad" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>'+
+    '<path d="M1163 961L1167 955L1172 961L1167 967ZM1378 961L1383 955L1387 961L1383 967Z" fill="#f7c176"/>'+
+    '<text x="1275" y="975" text-anchor="middle" class="dice-button-label">掷骰子</text></g></g>';
+}
+
+async function rollNativeDice(cube,from,to,result){
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const frames=[[0,...from],[.23,140,-115],[.49,300,-310],[.72,517,-482],[1,720+to[0],-720+to[1]]];
+    await new Promise(resolve=>{
+      let start;
+      function frame(now){
+        start??=now;
+        const elapsed=Math.min(1,Math.max(0,(now-start)/660));
+        if(elapsed===1){resolve();return;}
+        const time=1-(1-elapsed)**2.4;
+        const next=frames.findIndex(([offset])=>offset>time);
+        const index=next===-1?frames.length-1:next;
+        const [begin,x,y]=frames[index-1],[end,targetX,targetY]=frames[index];
+        const t=(time-begin)/(end-begin);
+        cube.innerHTML=diceSvgFrame(x+(targetX-x)*t,y+(targetY-y)*t);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  cube.innerHTML=diceMobileFaces[result-1];
+}
+
+async function rollCube(cube,result) {
+  if(!cube) return;
+  const from=dicePhysicalFacings[(Number(cube.dataset.value)||1)-1], to=dicePhysicalFacings[result-1];
+  const finishing=diceOrientation(...to);
+  if(cube.dataset.renderer==='svg'){
+    await rollNativeDice(cube,from,to,result);
+  }else if(!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    await cube.animate([
+      {transform:diceOrientation(...from),offset:0},
+      {transform:diceOrientation(140,-115),offset:.23},
+      {transform:diceOrientation(300,-310),offset:.49},
+      {transform:diceOrientation(517,-482),offset:.72},
+      {transform:diceOrientation(720+to[0],-720+to[1]),offset:1},
+    ],{duration:660,easing:'cubic-bezier(.2,.11,.25,1)'}).finished;
+  }
+  if(cube.dataset.renderer!=='svg')cube.style.transform=finishing;
+  cube.dataset.value=result;
+  cube.closest('[data-component="dice"]').setAttribute('aria-label','骰子 '+result+' 点');
+}
+
+
+const v26Ground='./assets/game-2.jpg';
+const v26Sandstone='./assets/game-3.jpg';
+const v26StoneSprite='./assets/game-4.png';
+
+const v26Sizes=[[88,40,14],[96,43,15],[92,42,15],[99,45,16],[108,49,17],[101,46,16],[105,48,18],[110,49,18],[106,48,18]];
+const v26Walls=['#92624e','#9e725f','#896052','#9e6e56','#aa7e68'];
+const v26Seed=n=>{const k=Math.sin(n*34.323+5.11)*12137.442;return k-Math.floor(k);};
+const v26Point=p=>p.map(n=>n.toFixed(1)).join(' ');
+const v26Polygon=(points,closed=true)=>'M'+points.map(v26Point).join('L')+(closed?'Z':'');
+const v26Path=(d,attrs)=>'<path d="'+d+'" '+attrs+'/>';
+const v26Joints='fill="none" stroke="#815039" stroke-linecap="round" stroke-linejoin="round"';
+const v26Light='fill="none" stroke="#fff1cf" stroke-linecap="round" stroke-linejoin="round"';
+
+function v26BoardDefs(){
+  return '<image id="v26-stone-image" width="200" height="100" preserveAspectRatio="none" href="'+v26StoneSprite+'"/>'+
+    '<linearGradient id="v26-wall-shade" x1=".1" y1=".12" x2=".58" y2="1"><stop stop-color="#ffe5b0" stop-opacity=".34"/><stop offset=".35" stop-color="#dbad79" stop-opacity="0"/><stop offset="1" stop-color="#6c4438" stop-opacity=".45"/></linearGradient>'+
+    '<radialGradient id="v26-contact"><stop stop-color="#543627" stop-opacity=".58"/><stop offset=".72" stop-color="#653e2a" stop-opacity=".45"/><stop offset="1" stop-color="#603827" stop-opacity="0"/></radialGradient>'+
+    '<filter id="v26-road-shadow" x="-45%" y="-70%" width="190%" height="240%"><feGaussianBlur stdDeviation="3.3"/></filter>'+
+    '<pattern id="v26-sand" patternUnits="userSpaceOnUse" width="130" height="130"><image width="130" height="130" href="'+v26Sandstone+'"/></pattern>'+
+    '<mask id="v26-terrain-matte" maskUnits="userSpaceOnUse" x="0" y="0" width="1448" height="1086"><path d="M307 651Q315 539 342 461Q366 405 434 373Q515 352 570 326Q636 306 701 312L856 317Q939 324 1012 363Q1120 392 1183 457Q1239 541 1248 650L1254 769Q1241 842 1174 866L459 864Q346 862 314 794Z" fill="white" filter="url(#feather-cut)"/></mask>';
+}
+
+function v26Rounded(pts){
+  const mid=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  return 'M'+v26Point(mid(pts.at(-1),pts[0],.8))+pts.map((p,i)=>{
+    const after=mid(p,pts[(i+1)%pts.length],.20);
+    const before=mid(p,pts[i-1<0?pts.length-1:i-1],.20);
+    return 'L'+v26Point(before)+'Q'+v26Point(p)+' '+v26Point(after);
+  }).join('')+'Z';
+}
+
+function v26Disc(id){
+  const [w,h]=v26Sizes[id-1];
+  const top=Array.from({length:20},(_,i)=>{
+    const th=(i+.5)*Math.PI/10, r=.965+v26Seed(id*71+i)*.062;
+    return [w*Math.cos(th)*r,h*Math.sin(th)*r];
+  });
+  return top;
+}
+
+function v26Platform(id){
+  const [w,h,depth]=v26Sizes[id-1];
+  return '<g data-asset="v26-stone" pointer-events="none">'+
+    '<ellipse cx="4" cy="'+(16+depth*.25)+'" rx="'+(w+13)+'" ry="'+(h+depth*.80)+'" fill="url(#v26-contact)"/>'+
+    '<use href="#v26-stone-image" transform="translate('+(-w-1)+' '+(-h)+') scale('+((2*w+2)/200)+' '+((2*h+depth)/100)+')"/></g>';
+}
+function v26Direction(a,b){
+  const [x,y]=tileAnchors[a-1],[u,v]=tileAnchors[b-1];
+  if(Math.floor((a-1)/3)===Math.floor((b-1)/3))return 'horizontal';
+  if((a-1)%3===(b-1)%3)return 'vertical';
+  return (u-x)*(v-y)>0?'right-diagonal':'left-diagonal';
+}
+
+function v26Road(a,b){
+  const [ax,ay]=tileAnchors[a-1],[bx,by]=tileAnchors[b-1];
+  const dx=bx-ax,dy=by-ay, foreshorten=.54;
+  const worldLength=Math.hypot(dx,dy/foreshorten);
+  const nx=-(dy/foreshorten)/worldLength,ny=(dx/worldLength)*foreshorten;
+  const edge=nx>=0?-1:1;
+  const endFraction=id=>{
+    const [w,h]=v26Sizes[id-1];
+    return .74/Math.hypot(dx/w,dy/h);
+  };
+  const start=endFraction(a),end=1-endFraction(b);
+  const at=(t,s,z=0)=>{
+    const y=ay+dy*t, width=20+(y-468)*.018, depth=12+(y-468)*.016;
+    return [ax+dx*t+nx*s*width,y+ny*s*width+depth*z];
+  };
+  const count=Math.max(2,Math.round((end-start)*worldLength/27));
+  const stations=Array.from({length:count+1},(_,i)=>{
+    const noise=v26Seed(a*93+b*18+i);
+    const step=(end-start)/count;
+    const t=start+step*(i+((i&&i<count)?(noise-.5)*.31:0));
+    const kink=(noise-.5)*.017;
+    return {t,left:at(t,-1+kink*7),right:at(t+kink,1-kink*7)};
+  });
+  const left=stations.map(p=>p.left),right=stations.map(p=>p.right);
+  const deck=v26Polygon([...left,...right.toReversed()]);
+  const front=ny===0?edge:Math.sign(ny);
+  const crest=front>0?right:left;
+  const foot=stations.map(({t},i)=>{
+    const [x,y]=crest[i], chip=v26Seed(a*20+b*46+i);
+    return [x+(chip-.46)*3,y+at(t,0,1)[1]-at(t,0)[1]-(chip-.5)*3.5];
+  });
+  const side=v26Polygon([...crest,...foot.toReversed()]);
+  const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  let walls='';
+  for(let i=0;i<count;i++){
+    const k=v26Seed(a*65+b*9+i);
+    const p=crest[i],q=crest[i+1],u=foot[i],v=foot[i+1];
+    walls+=v26Path(v26Polygon([p,q,v,u]),'fill="'+v26Walls[Math.floor(k*v26Walls.length)]+'"');
+    const rim=blend(p,q,.43+k*.18),toe=blend(u,v,.31+k*.31);
+    walls+=v26Path(v26Polygon([p,rim,blend(rim,toe,.35+k*.23),toe,u]),'fill="#c89572" opacity=".61"')+
+      v26Path(v26Polygon([blend(p,u,.44),blend(rim,toe,.46),blend(q,v,.66),v,u]),'fill="#624039" opacity=".37"')+
+      v26Path(v26Polygon([p,blend(p,u,.58),u],false),v26Joints+' stroke-width="1.22" opacity=".79"')+
+      v26Path(v26Polygon([u,blend(u,v,.49),v],false),v26Joints+' stroke-width="1.45" opacity=".80"');
+  }
+  const far=front>0?left:right;
+  const highlights=v26Path(v26Polygon(far,false),v26Light+' stroke-width="1.65" opacity=".84"')+
+    v26Path(v26Polygon(crest,false),v26Light+' stroke-width="1.15" opacity=".72"');
+  // One sandstone face, marked by edge chips rather than repeated grout lines.
+  const cracks=[.35,.64].map((fraction,i)=>{
+    const t=start+(end-start)*(fraction+(v26Seed(a*31+b*7+i)-.5)*.15);
+    const side=i%2?-front:front;
+    const chip=[at(t,side*.97),at(t+.012,side*.70),at(t+.004,side*.46),at(t+.023,side*.18)];
+    const spur=[chip[1],at(t-.010,side*.50),at(t-.013,side*.36)];
+    return v26Path(v26Polygon(chip,false),v26Joints+' stroke-width=".8" opacity=".43"')+
+      v26Path(v26Polygon(spur,false),v26Light+' stroke-width="1.5" opacity=".96"')+
+      v26Path(v26Polygon([chip[0],at(t-.015,side*.88),chip[1],chip[2]]),'fill="#fff0cd" opacity=".80"');
+  }).join('');
+  const tone='v26-bridge-tone-'+a+'-'+b;
+  const [lx,ly]=at((start+end)/2,-front),[sx,sy]=at((start+end)/2,front);
+  const facets=[.22,.47,.76].map((fraction,i)=>{
+    const seed=v26Seed(a*103+b*17+i),span=end-start;
+    const t=start+span*(fraction+(seed-.5)*.11),cross=.25*(i-1)+(seed-.5)*.46;
+    const surface=[at(t-span*.12,cross-.11),at(t-span*.02,cross-.27),at(t+span*.09,cross-.22),
+      at(t+span*.13,cross+.02),at(t+span*.045,cross+.16),at(t-span*.06,cross+.09)];
+    return v26Path(v26Polygon(surface),'fill="'+(i===1?'#b77752':'#fff0c9')+'" opacity="'+(i===1?'.14':'.25')+'"');
+  }).join('');
+  return '<g data-component="bridge" data-from="'+a+'" data-to="'+b+'" data-orientation="'+v26Direction(a,b)+'" pointer-events="none">'+
+    '<defs><linearGradient id="'+tone+'" gradientUnits="userSpaceOnUse" x1="'+lx+'" y1="'+ly+'" x2="'+sx+'" y2="'+sy+'">'+
+    '<stop stop-color="#fff0ca" stop-opacity=".51"/><stop offset=".51" stop-color="#fff0ca" stop-opacity="0"/>'+
+    '<stop offset="1" stop-color="#9c5c3b" stop-opacity=".29"/></linearGradient></defs>'+
+    v26Path(deck,'fill="#633d27" opacity=".51" transform="translate(3 11)" filter="url(#v26-road-shadow)"')+
+    walls+v26Path(side,'fill="url(#v26-sand)" opacity=".24" style="mix-blend-mode:multiply"')+
+    v26Path(side,'fill="url(#v26-wall-shade)"')+
+    v26Path(deck,'fill="#f7dda9"')+v26Path(deck,'fill="url(#v26-sand)" opacity=".69"')+facets+
+    v26Path(deck,'fill="url(#'+tone+')"')+
+    v26Path(deck,'fill="none" stroke="#744d3a" stroke-opacity=".85" stroke-width="1.55"')+highlights+cracks+'</g>';
+}
+
+function v26TileOutline(id,attributes,inset=1){
+  const [x,y]=tileAnchors[id-1];
+  const d=v26Rounded(v26Disc(id));
+  return v26Path(d,'transform="translate('+x+' '+y+') scale('+inset+')" '+attributes);
+}
+
+function v26Board(map,{platform,obstacle}){
+  const roads=map.edges.map(([a,b])=>v26Road(a,b)).join('');
+  const tiles=map.nodes.map(({id})=>{
+    const [x,y]=tileAnchors[id-1];
+    return platform(id,'<g transform="translate('+x+' '+y+')">'+v26Platform(id)+'</g>');
+  }).join('');
+  return '<g data-component="board"><g data-layer="roads">'+roads+'</g><g data-layer="platforms">'+tiles+
+    '</g><g data-layer="obstacles" pointer-events="none">'+map.nodes.filter(n=>n.obstacle).map(({id})=>obstacle(id)).join('')+'</g></g>';
+}
+
+
+const liveMap=mapById['master-canyon'];
+const livePhases={spawn:'选择出生石台',move:'选择相连石台',action:'掷骰或使用手牌',chest:'选择新宝箱位置',defense:'选择防御或承受攻击',discard:'选择要弃置的手牌',forcedDiscard:'选择要弃置的手牌',forcedFire:'请选择弹药结算走火',weapon:'选择要保留的武器',round:'小局结束',won:'比赛结束'};
+const liveTypes={ammo:'弹药',function:'功能',defense:'防御',trap:'陷阱',weapon:'公开装备',birdControl:'小鸟操控',misfortune:'厄运'};
+const liveCrop={pistol:[72,17,402,312],bow:[615,4,341,338],bullet:[1206,54,135,236],arrow:[74,352,395,310],plunger:[603,354,323,308],umbrella:[1087,345,368,315],helmet:[62,684,400,315],shield:[612,661,306,348],chest:[1085,687,365,312]};
+const liveWorldPoint=tile=>[tileAnchors[tile-1][0],tileAnchors[tile-1][1]+21];
+const liveAirPoint=col=>[tileAnchors[col][0]+(col===2?-181:190),282];
+const liveReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let liveIconNumber=0;
+function liveCropImage(atlas,[sx,sy,sw,sh],[x,y,w,h],id,filtered=false,bottom=false){
+  const scale=Math.min(w/sw,h/sh), tx=x+(w-sw*scale)/2, ty=bottom?y+h-sh*scale:y+(h-sh*scale)/2;
+  return '<defs><clipPath id="'+id+'"><rect x="'+tx+'" y="'+ty+'" width="'+sw*scale+'" height="'+sh*scale+'"/></clipPath></defs><g clip-path="url(#'+id+')"><use href="#'+atlas+'" transform="translate('+tx+' '+ty+') scale('+scale+') translate('+(-sx)+' '+(-sy)+')"'+(filtered?' filter="url(#live-alpha)"':'')+'/></g>';
+}
+function liveIcon(key,box,atlas='game-items'){
+  const [x,y,w,h]=box;
+  if(!liveCrop[key]) {
+    const c=(cards[key]?.[0]??'')[0]??'';
+    return '<path d="M'+(x+w/2)+' '+(y+3)+'l'+(w*.43)+' '+(h*.44)+'-'+(w*.43)+' '+(h*.44)+'-'+(w*.43)+'-'+(h*.44)+'Z" fill="#d48847" stroke="#a95f35" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h*.65)+'" text-anchor="middle" class="live-card-mark">'+c+'</text>';
+  }
+  return liveCropImage(atlas,liveCrop[key],box,'live-icon-'+(++liveIconNumber));
+}
+const livePoseFrames={walkA:0,walkB:1,open:2,hit:3,brace:4,win:5};
+function livePawnDrawing(id,pose) {
+  if(pose==='air'||pose==='idle') {
+    const idle=id?[524,514,466,500]:[1100,6,366,504];
+    const air=id?[1035,545,490,455]:[32,540,447,469];
+    return liveCropImage('live-avatars',pose==='air'?air:idle,[-79,-144,158,145],'live-pawn-crop-'+id,true,true);
+  }
+  const x=livePoseFrames[pose]*362;
+  return liveCropImage('live-poses',[x,id*362,362,362],[-82,-146,164,147],'live-pawn-crop-'+id,false,true);
+}
+function livePawn(id,player){
+  if(!player.alive||(player.pos===null&&player.skyColumn===undefined)) return '';
+  const flying=player.pos===null;
+  const [x,y]=flying?liveAirPoint(player.skyColumn):liveWorldPoint(player.pos);
+  return '<g data-component="live-pawn" data-seat="'+id+'" data-pose="'+(flying?'air':'idle')+'" data-position="'+(player.pos??'sky')+'" transform="translate('+x+' '+y+')">'+
+    '<ellipse class="live-shadow" cy="-2" rx="'+(id?51:44)+'" ry="12" opacity="'+(flying?'0':'.68')+'"/><g class="live-pawn-art">'+livePawnDrawing(id,flying?'air':'idle')+'</g>'+
+    (flying?'<g data-component="air-status" aria-label="滞空，第 '+(player.skyColumn+1)+' 列"><rect x="-61" y="5" width="122" height="25" rx="8" fill="#35466d" stroke="#ffda8b" stroke-width="2"/><text y="23" text-anchor="middle" class="live-weapon-label">滞空 · '+(player.skyColumn+1)+' 列</text></g>':'')+'</g>';
+}
+function livePutPawn(pawn,pose){
+  if(pawn.dataset.pose===pose) return;
+  pawn.dataset.pose=pose;
+  pawn.querySelector('.live-pawn-art').innerHTML=livePawnDrawing(Number(pawn.dataset.seat),pose);
+}
+function liveTween(duration,render){
+  if(liveReduced()){render(1);return Promise.resolve();}
+  return new Promise(resolve=>{
+    const start=performance.now();
+    function frame(now){
+      const t=Math.min(1,(now-start)/duration);
+      render(t);
+      if(t<1) requestAnimationFrame(frame);
+      else resolve();
+    }
+    requestAnimationFrame(frame);
+  });
+}
+function liveMovePawn(pawn,from,to,kind){
+  if(!pawn) return Promise.resolve();
+  const frames=kind==='walk'?['walkA','walkB','walkA','brace','idle']:kind==='launch'?['hit','air','air','air']:['air','air','brace','idle'];
+  return liveTween(kind==='walk'?365:630,t=>{
+    const f=Math.min(frames.length-1,Math.floor(t*frames.length));
+    livePutPawn(pawn,frames[f]);
+    const eased=kind==='walk'?t*t*(3-2*t):1-(1-t)**2;
+    const lift=Math.sin(t*Math.PI)*(kind==='walk'?11:kind==='launch'?65:22);
+    const x=from[0]+(to[0]-from[0])*eased,y=from[1]+(to[1]-from[1])*eased-lift;
+    pawn.setAttribute('transform','translate('+x+' '+y+')');
+    pawn.querySelector('.live-shadow').setAttribute('opacity',String(kind==='walk'?.65-lift*.024:kind==='launch'?(1-t)*.58:t*.58));
+  });
+}
+function livePulse(layer,x,y,label){
+  const group=document.createElementNS('http://www.w3.org/2000/svg','g');
+  group.setAttribute('transform','translate('+x+' '+y+')');
+  group.setAttribute('aria-hidden','true');
+  group.innerHTML='<ellipse rx="43" ry="18" fill="none" stroke="#ffe880" stroke-width="4"/><text class="live-fx-copy" text-anchor="middle" y="-21">'+label+'</text>';
+  layer.append(group);
+  return liveTween(340,t=>{
+    group.setAttribute('opacity',String(1-t));
+    group.firstElementChild.setAttribute('transform','scale('+(1+t*.65)+')');
+  }).then(()=>group.remove());
+}
+async function liveEgg(layer,event){
+  const origin=tileAnchors[event.originCol??event.col][0]+4;
+  const air=liveAirPoint(event.col);
+  const target=event.sky?[air[0],air[1]-27]:event.pos===null?[tileAnchors[event.col+6][0],794]:liveWorldPoint(event.pos);
+  const egg=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+  egg.setAttribute('rx','15');egg.setAttribute('ry','21');egg.setAttribute('fill',event.egg==='pierce'?'#a464d5':event.egg==='bomb'?'#704340':'#ffebc3');egg.setAttribute('stroke','#884522');egg.setAttribute('stroke-width','4');
+  layer.append(egg);
+  await liveTween(event.originCol!==event.col?475:340,t=>{
+    const bounce=event.originCol!==event.col;
+    const x=event.sky?origin+(target[0]-origin)*t**1.9:bounce&&t>.66?origin+(target[0]-origin)*((t-.66)/.34):origin;
+    const y=bounce&&t>.66?target[1]-27*Math.sin(Math.PI*(t-.66)/.34):221+(target[1]-221)*Math.min(1,(t/(bounce ? .66 : 1))**1.55);
+    egg.setAttribute('cx',String(x));egg.setAttribute('cy',String(y));
+  });
+  egg.remove();
+}
+async function livePenetration(layer,event){
+  const ray=document.createElementNS('http://www.w3.org/2000/svg','g');
+  const bottom=liveWorldPoint(event.col+7), top=[tileAnchors[event.col][0]+4,212];
+  const mid=liveWorldPoint(event.from);
+  const route='M'+top.join(' ')+'L'+mid.join(' ')+'L'+bottom.join(' ');
+  ray.innerHTML='<path d="'+route+'" fill="none" stroke="#b5322e" stroke-width="16" opacity=".65"/>'+
+    '<path d="'+route+'" fill="none" stroke="#fff1a5" stroke-width="5" stroke-dasharray="24 10"/>';
+  ray.setAttribute('data-component','penetration-fx');
+  layer.append(ray);
+  await liveTween(440,t=>{
+    ray.setAttribute('opacity',String(Math.min(1,t*11)*(1-t*.85)));
+    ray.lastElementChild.setAttribute('stroke-dashoffset',String(-130*t));
+  });
+  ray.remove();
+}
+
+function createLive({svg,mobileDock,showBirdDraw,render,renderPrivate,message,closeDetail,showCard,mount}){
+  let game=newGame('master-canyon'), pending=null, aim=null, busy=false, demo=false;
+  let viewingSeat=null, handSeat=null;
+  const read=()=>view(game,game.actor);
+  const trials=['60 张基准','候选卡测试'];
+  const canRoll=()=>game.phase==='action'&&!busy&&!pending;
+  const canUseHand=()=>!busy&&!pending&&viewingSeat===game.actor&&['action','defense','discard','forcedDiscard','forcedFire'].includes(game.phase);
+  const privateView=()=>({snapshot:view(game,viewingSeat),handSeat:handSeat??game.actor??0,handOpen:viewingSeat!==null});
+  const refreshHands=()=>renderPrivate(privateView());
+  function legal(snapshot=read()){
+    if(busy) return [];
+    const seat=snapshot.actor;
+    const free=liveMap.nodes.filter(n=>!n.obstacle&&!snapshot.players.some(p=>p.pos===n.id)).map(n=>n.id);
+    if(snapshot.phase==='spawn') return free;
+    if(snapshot.phase==='move') return snapshot.choices.move;
+    if(snapshot.phase==='chest') return snapshot.choices.chest;
+    if(snapshot.phase==='defense'&&pending?.key==='escape')return snapshot.choices.escape;
+    if(!pending||snapshot.phase!=='action') return [];
+    if(pending.key==='relocate') return snapshot.choices.relocate;
+    if(pending.key==='push') return free.filter(pos=>liveMap.walking[snapshot.players[1-seat].pos]?.includes(pos));
+    return snapshot.choices.place[pending.index]??[];
+  }
+  function redraw(){
+    const v=read();
+    const display=privateView();
+    render(display.snapshot,legal(v),{handOpen:display.handOpen,handSeat:display.handSeat,canRoll:canRoll(),phase:livePhases[v.phase],aim});
+    mount.replaceChildren();
+    const label=document.createElement('strong');
+    label.textContent=livePhases[v.phase];
+    mount.append(label);
+    const add=(name,action)=>{
+      const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=action;mount.append(b);
+    };
+    if(v.phase==='round') add('下一小局',()=>dispatch({type:'continue'}));
+    else if(v.phase==='won') add('重新开局',()=>dispatch({type:'restart'}));
+    else if(v.phase==='defense'){
+      add('承受攻击',()=>dispatch({type:'defense',index:null}));
+      if(v.choices.defense.includes(-1)) add('装死',()=>dispatch({type:'defense',index:-1}));
+    } else if(v.phase==='weapon'){
+      add('保留原武器',()=>dispatch({type:'weapon',keep:false}));
+      add('换成'+cards[v.choices.weapon][0],()=>dispatch({type:'weapon',keep:true}));
+    } else if(pending) add('取消选格',()=>{pending=null;redraw();});
+    if(aim){
+      if(aim.clear)add('确认射击小鸟',()=>dispatch({type:'fire',index:aim.index,target:aim.target}));
+      add('收起瞄准',()=>{aim=null;redraw();});
+    }
+    add('动作试跑',startDemo);
+    add('新对局',reset);
+    const mode=document.createElement('select');
+    mode.setAttribute('aria-label','规则测试');
+    for(const [index,title] of trials.entries()){
+      const option=new Option(title,String(index));
+      option.selected=Boolean(index)===v.settings.tabletopExperiment;
+      mode.add(option);
+    }
+    const atSetup=v.phase==='spawn'&&v.players.every(p=>p.pos===null);
+    mode.disabled=!atSetup;
+    mode.onchange=()=>start(false,{...game.settings,tabletopExperiment:mode.value==='1'});
+    const toggle=document.createElement('label');
+    toggle.className='rule-trial';
+    toggle.append('牌堆 ',mode);
+    const victory=document.createElement('select');
+    victory.setAttribute('aria-label','胜利分数');
+    for(const [key,label] of [['quick','快速 · 3 分'],['standard','标准 · 5 分'],['long','长局 · 10 分']]){
+      victory.add(new Option(label,key,false,key===(v.settings.victory??'standard')));
+    }
+    victory.disabled=!atSetup;
+    victory.onchange=()=>start(false,{...game.settings,victory:victory.value});
+    const birdDeck=document.createElement('select');
+    birdDeck.setAttribute('aria-label','小鸟牌堆');
+    for(const [key,label] of [['initial','A · 左右各 5 张'],['moves6','B · 左右各 6 张'],['moves7','C · 左右各 7 张']])birdDeck.add(new Option(label,key,false,key===v.settings.birdProfile));
+    birdDeck.disabled=!atSetup;
+    birdDeck.onchange=()=>start(false,{...game.settings,birdProfile:birdDeck.value});
+    const zones=document.createElement('label');
+    zones.className='rule-trial';
+    const position=document.createElement('input');
+    position.type='checkbox';position.checked=v.settings.positionCards;position.disabled=!atSetup;
+    position.onchange=()=>start(false,{...game.settings,positionCards:position.checked});
+    zones.append(position,'位置牌');
+    mount.append(toggle,victory,birdDeck,zones);
+    message.textContent=aim?(aim.clear?'路线畅通，可以确认射击。':sightReason[aim.reason]+(aim.blocked?' · '+aim.blocked+' 号石台':aim.airborne!==undefined?' · 滞空玩家':'')) :
+      v.phase==='move'?'还剩 '+v.steps+' 步。'+'' :
+      pending?'请选择棋盘上的高亮目标。':
+      v.log.at(-1)??'';
+  }
+  function start(useDemo,settings=game.settings){
+    if(busy)return;
+    closeDetail();pending=null;aim=null;demo=useDemo;viewingSeat=null;handSeat=null;
+    game=newGame('master-canyon',settings);
+    if(useDemo){
+      game=act(game,0,{type:'spawn',pos:5},()=>.26);
+      game=act(game,1,{type:'spawn',pos:2},()=>.26);
+      game=act(game,0,{type:'chest',pos:8},()=>.26);
+      game.players[0].weapon='pistol';
+      game.players[0].hand=[{key:'plunger',uses:1},{key:'bullet',uses:1},{key:'sandClamp',uses:1},{key:'demandEgg',uses:1}];
+      game.players[1].weapon='bow';
+      game.players[1].hand=[{key:'arrow',uses:1},{key:'helmet',uses:1}];
+      game.deck.draw=['arrow'];
+      game.birdDeck.draw=['left'];
+    }
+    redraw();
+    if(useDemo) message.textContent='动作试跑 · 子弹可预览 2 号的挡线；也可用皮搋子顶飞对手，或掷骰走到 8 号开箱停步。';
+  }
+  function startDemo(){start(true);}
+  function reset(){
+    if(!busy&&(!game.players.some(p=>p.pos!==null)||confirm('开始新对局会清除当前进度。继续？')))start(false);
+  }
+  async function animateEvents(events){
+    const layer=svg.querySelector('[data-component=live-effects]');
+    if(!layer)return;
+    const pawnFor=id=>svg.querySelector('[data-component=live-pawn][data-seat="'+id+'"]');
+    for(const event of events){
+      const pawn=pawnFor(event.id);
+      if(event.type==='birdDraw')await showBirdDraw(event.card);
+      if(event.type==='birdShift'){
+        const bird=svg.querySelector('[data-component=bird]');
+        const beam=svg.querySelector('[data-component=attack-column]');
+        const start=tileAnchors[event.from][0],end=tileAnchors[event.to][0],origin=514;
+        await liveTween(220,t=>{
+          const x=start+(end-start)*t;
+          bird?.setAttribute('transform','translate('+(x-origin)+' 0)');
+          beam?.setAttribute('transform','translate('+(x-tileAnchors[Number(beam?.dataset.column??0)][0])+' 0)');
+        });
+      }
+      if(event.type==='roll') await rollCube(svg.querySelector('.solid-cube')??mobileDock.querySelector('.solid-cube'),event.value);
+      if(event.type==='walk') {
+        await liveMovePawn(pawn,liveWorldPoint(event.from),liveWorldPoint(event.to),'walk');
+        if(pawn) pawn.dataset.position=event.to;
+      }
+      if(event.type==='chestOpen'){
+        if(pawn) livePutPawn(pawn,'open');
+        const chest=svg.querySelector('[data-component=live-chest]');
+        if(chest){
+          const lid=chest.querySelector('[data-component=lid]');
+          await liveTween(320,t=>{
+            chest.setAttribute('data-action','open');
+            lid.setAttribute('transform','translate(0 '+(-19*t)+') rotate('+(-20*t)+')');
+          });
+          chest.remove();
+        } else await livePulse(layer,...liveWorldPoint(event.pos),'开箱');
+      }
+      if(event.type==='penetration') await livePenetration(layer,event);
+      if(event.type==='shot'&&event.ammo!=='penetrator') await livePulse(layer,...liveWorldPoint(event.from),{backfire:'炸膛',blank:'放空',matched:'发射'}[event.outcome]??'发射');
+      if(event.type==='eggDrop') await liveEgg(layer,event);
+      if(event.type==='blast') await livePulse(layer,...liveWorldPoint(event.pos),'爆炸');
+      if(event.type==='impact'&&pawn) {
+        livePutPawn(pawn,'hit');
+        const art=pawn.querySelector('.live-pawn-art');
+        await liveTween(175,t=>art.setAttribute('transform','translate('+Math.sin(t*24)*7*(1-t)+' 0)'));
+        art.removeAttribute('transform');
+      }
+      if(event.type==='launch') await liveMovePawn(pawn,liveWorldPoint(event.from),liveAirPoint(liveMap.nodes[event.from-1].col),'launch');
+      if(event.type==='land') await liveMovePawn(pawn,liveAirPoint(event.col),liveWorldPoint(event.to),'land');
+    }
+  }
+  async function dispatch(action){
+    if(busy)return;
+    const seat=game.actor??0;
+    closeDetail();
+    let next;
+    try{next=act(game,seat,action,demo?()=>.46:Math.random);}
+    catch(error){message.textContent=error.message;return;}
+    busy=true;
+    viewingSeat=null;
+    refreshHands();
+    document.body.classList.add('playing-motion');
+    svg.setAttribute('aria-busy','true');
+    for(const highlight of svg.querySelectorAll('[data-board-focus]')) highlight.remove();
+    for(const control of [...svg.querySelectorAll('[data-press]:not(.private-control)'),...mobileDock.querySelectorAll('[data-press]')]) {
+      control.setAttribute('aria-disabled','true');
+      control.setAttribute('tabindex','-1');
+    }
+    try{await animateEvents(next.events);}
+    finally{
+      game=next;pending=null;aim=null;busy=false;
+      if(game.actor!==seat){
+        viewingSeat=null;
+        closeDetail();
+      }
+      svg.querySelector('[data-component=live-effects]')?.replaceChildren();
+      svg.removeAttribute('aria-busy');
+      document.body.classList.remove('playing-motion');
+      redraw();
+    }
+  }
+  function pressTile(pos){
+    if(!legal().includes(pos))return;
+    const phase=game.phase;
+    if(pending) dispatch({type:pending.key==='escape'?'defense':cards[pending.key][1]==='trap'?'trap':'card',index:pending.index,pos});
+    else dispatch({type:phase,pos});
+  }
+  function cardInfo(index){
+    const owner=viewingSeat;
+    if(owner===null)return;
+    const privateSnapshot=view(game,owner), p=privateSnapshot.players[owner],key=p.hand?.[index]?.key;
+    if(!key)return;
+    const [name,kind,effect]=physicalCardInfo(key), options=[];
+    if(!canUseHand()){
+      showCard(key,name,liveTypes[kind],effect,'此处可查看整张牌。符合牌面条件后可使用。','查看手牌不消耗行动。',[]);
+      return;
+    }
+    const v=read();
+    let condition='在自己的行动阶段使用。';
+    let limit=kind==='trap'?'触发 '+cards[key][4]+' 次或经过 '+cards[key][5]+' 回合后移除。':kind==='function'?'使用后弃置，占用本回合主动行动。':'每次结算消耗一张。';
+    const actOption=(label,command)=>options.push([label,()=>dispatch(command)]);
+    const target=()=>options.push(['选择目标石台',()=>{closeDetail();aim=null;pending={key,index};redraw();}]);
+    if(v.phase==='discard'||v.phase==='forcedDiscard'){
+      condition='选择这张牌放入弃牌堆。';
+      if(v.choices.discard.includes(index)) actOption('弃置',{type:'discard',index});
+    } else if(kind==='defense'){
+      const instant=key==='emergencyShield'||key==='escape';
+      condition=instant?'受攻击时使用。':'在自己的行动阶段提前部署。';
+      limit=instant?'使用后弃置。':'持续 '+tabletopRules.defenseTurns+' 个回合计数或抵挡一次；每人同时部署一张。';
+      if(instant&&v.phase==='defense'&&v.choices.defense.includes(index)){
+        if(key==='escape')target();
+        else actOption('即时防御',{type:'defense',index});
+      }
+      if(!instant&&v.phase==='action'&&!p.deployed.length)actOption('部署防御',{type:'deploy',index});
+    } else if(kind==='ammo'){
+      const shot=v.choices.shoot.find(choice=>choice.index===index);
+      const sight=v.choices.sight[index];
+      condition=sight?(sight.clear?'射击视线畅通。':sightReason[sight.reason]+'。'):shot?'可主动发射。':'需要装备适用武器并满足攻击条件。';
+      limit='每回合至多攻击一次，消耗一张弹药和一点耐久。';
+      if(sight)options.push(['查看射击路径',()=>{closeDetail();aim={...sight,index,target:p.weapon==='bow'?'bird':null};redraw();}]);
+      if(shot)for(const target of shot.targets){
+        if(sight&&target!=='opponent')continue;
+        actOption(target==='opponent'?'射击对手':'发射',{type:'fire',index,target});
+      }
+    } else if(v.phase==='action'){
+      const base={type:'card',index};
+      const region=positionRules[key];
+      if(region)condition='仅在'+rowLabels[region.row]+'使用'+(region.trap?'，目标也须位于该层空格。':'。');
+      else if(kind==='trap')condition='选择一处无宝箱、无玩家和无陷阱的可通行石台。';
+      if(region&&tileRow(liveMap,p.pos)!==region.row){
+        condition+=' 当前不在指定层。';
+      } else if(kind==='trap'||region?.trap){
+        if(v.choices.place[index]?.length)target();
+        else condition+=' 当前没有合法目标。';
+      } else if(key==='push'||key==='relocate') target();
+      else if(key==='fly'||key==='sock'){
+        actOption('向左',{...base,direction:-1});actOption('向右',{...base,direction:1});
+      } else if(key==='remote'){
+        for(const value of rules.dice) actOption(value+' 点',{...base,value});
+      } else actOption('使用',base);
+    }
+    showCard(key,name,liveTypes[kind],effect,condition,limit,options);
+  }
+  function weaponInfo(index){
+    const player=read().players[index];
+    const key=player?.weapon;
+    if(!key)return;
+    const [name,,,effect]=cards[key];
+    showCard(key,name,'公开装备',effect,'配上适用的弹药后按规则结算。','耐久 '+player.weaponUses+' / '+rules.weaponDurability[key]+'，每次结算扣 1，耗尽后弃置。',[]);
+  }
+  function toggleHand(id=handSeat??game.actor??0){
+    if(id!==0&&id!==1)return;
+    closeDetail();
+    handSeat=id;
+    viewingSeat=viewingSeat===id?null:id;
+    refreshHands();
+  }
+  const api={redraw,reset,roll:()=>{if(canRoll())dispatch({type:'roll'});},toggleHand,pressTile,cardInfo,weaponInfo,startDemo};
+  return api;
+}
+
+
+// Only sample the illustration windows. The game data supplies all card names.
+const suppliedArt={
+  push:[62,213,146,132],swap:[233,213,146,132],sock:[402,213,146,132],feed:[572,213,146,132],
+  remote:[741,213,146,132],steal:[910,213,146,132],relocate:[1078,213,145,132],playdead:[1246,213,145,132],
+  clamp:[62,450,146,126],banana:[233,450,146,126],glue:[402,450,146,126],spring:[572,450,146,126],
+  mimic:[741,450,146,126],bell:[911,450,145,126],pickpocket:[1078,450,145,126],barricade:[1246,450,145,126],
+  umbrella:[62,675,135,125],shield:[224,675,133,125],helmet:[540,675,133,125],
+  penetrator:[64,904,129,120],bullet:[64,904,129,120],arrow:[219,904,125,120],plunger:[371,904,126,120],
+};
+const birdIllustrations='./assets/game-5.jpg';
+const birdArtOrder=['left','right','egg','bad','lead','bomb','pierce','gold','flight','rage','double','bounce','idle'];
+const birdEffects={
+  left:'小鸟向左移动一列。',right:'小鸟向右移动一列。',egg:'沿当前列下落，命中首位有效目标。岩石可阻挡。',
+  bad:'命中的玩家停滞一回合。',lead:'当前整列受到铅蛋攻击。',bomb:'命中后，落点及相连格受到爆炸影响。',
+  pierce:'无视岩石，贯穿整列。',gold:'命中的玩家立即获得 1 分。',flight:'接下来三次行动中，移动后额外下普通蛋。',
+  rage:'每次行动最多抽两张牌，直到有玩家被淘汰。',double:'连续结算两枚蛋。',bounce:'落空时弹向相邻列。',idle:'小鸟这次行动不移动也不下蛋。',
+};
+function birdIllustration(key){
+  const index=birdArtOrder.indexOf(key),x=index%4*384,y=Math.floor(index/4)*384;
+  return '<svg x="15" y="39" width="126" height="126" viewBox="'+x+' '+y+' 384 384" overflow="hidden">'+
+    '<image href="'+birdIllustrations+'" width="1536" height="1536" preserveAspectRatio="none"/></svg>';
+}
+
+const cardCategory={weapon:'公开武器',ammo:'弹药／装备',function:'功能牌',defense:'防御牌',trap:'陷阱牌',birdControl:'操控牌',misfortune:'厄运牌',bird:'小鸟行动'};
+const cardAccent={weapon:'#943e30',ammo:'#355460',function:'#694222',defense:'#324f77',trap:'#7c3d38',birdControl:'#315e68',misfortune:'#723a39',bird:'#504274'};
+const cardCorner='<path d="M0 18V8Q0 0 8 0h13M4 17V9q0-5 5-5h7" fill="none" stroke="#eec571" stroke-width="1.8"/><path d="M8 4l4 4-4 4-4-4Z" fill="#ffe2a2" stroke="#633918" stroke-width=".8"/>';
+
+function cardFace(key,id,artAtlas,itemAtlas,physicalAtlas,positionAtlas){
+  const [name,kind]=cards[key]?physicalCardInfo(key):[birdCards[key][0],'bird'];
+  const physical=tabletopArtRect(key);
+  const region=positionArtRect(key);
+  const source=region??physical??suppliedArt[key];
+  const artClip=id+'-illustration';
+  const wood=id+'-wood',paper=id+'-paper';
+  const artWidth=138,artHeight=126;
+  let illustration;
+  if(kind==='bird'){
+    illustration=birdIllustration(key);
+  }else if(source){
+    const [x,y,w,h]=source;
+    const scale=Math.min(artWidth/w,artHeight/h);
+    illustration='<svg x="'+(9+(artWidth-w*scale)/2)+'" y="'+(39+(artHeight-h*scale)/2)+'" width="'+(w*scale)+'" height="'+(h*scale)+'" viewBox="'+[x,y,w,h].join(' ')+'" overflow="hidden"><use href="#'+(region?positionAtlas:physical?physicalAtlas:artAtlas)+'"/></svg>';
+    if(key==='penetrator')illustration+='<path d="M22 150L126 44M49 160L144 63" opacity=".5" stroke="#b92332" stroke-width="7"/><path d="M25 150L124 46M51 158L143 63" opacity=".9" stroke="#ffd276" stroke-width="1.8" stroke-dasharray="10 3"/>';
+  }else{
+    illustration='<svg x="9" y="39" width="138" height="126" viewBox="948 8 138 126" overflow="hidden"><use href="#'+artAtlas+'"/></svg>'+
+      liveIcon(key,[21,46,115,105],itemAtlas);
+  }
+  return '<g data-component="single-card-face" data-card="'+key+'" pointer-events="none"><defs>'+
+    '<linearGradient id="'+wood+'" x2="0" y2="1"><stop stop-color="#a36e42"/><stop offset=".56" stop-color="#5a3726"/><stop offset="1" stop-color="#382014"/></linearGradient>'+
+    '<linearGradient id="'+paper+'" x2=".2" y2="1"><stop stop-color="#fff1c8"/><stop offset=".55" stop-color="#f5d8a1"/><stop offset="1" stop-color="#c58f5b"/></linearGradient>'+
+    '<clipPath id="'+artClip+'"><rect x="9" y="39" width="138" height="126" rx="2"/></clipPath></defs>'+
+    '<rect x="2" y="4" width="152" height="193" rx="12" fill="#28180f" opacity=".58"/>'+
+    '<rect x="2" y="1" width="152" height="193" rx="11" fill="url(#'+wood+')" stroke="#432517" stroke-width="2.2"/>'+
+    '<rect x="6" y="5" width="144" height="184" rx="8" fill="none" stroke="#d59848" stroke-width="2.4"/>'+
+    '<rect x="9" y="39" width="138" height="126" fill="#c99964"/>'+
+    '<g clip-path="url(#'+artClip+')">'+illustration+'</g>'+
+    '<rect x="9" y="39" width="138" height="126" rx="2" fill="none" stroke="#edb964" stroke-width="1.7"/>'+
+    '<path d="M18 10H138l9 8v13l-8 7H17l-8-7V18Z" fill="url(#'+paper+')" stroke="#e7b76f" stroke-width="1.8"/>'+
+    '<text x="78" y="29" text-anchor="middle" class="card-face-name">'+name+'</text>'+
+    '<path d="M10 169H146l-8 15H18Z" fill="'+cardAccent[kind]+'" stroke="#eabb73" stroke-width="1.1"/>'+
+    '<text x="78" y="181" text-anchor="middle" class="card-face-category">'+cardCategory[kind]+'</text>'+
+    '<g transform="translate(5 5)">'+cardCorner+'</g><g transform="translate(151 5) scale(-1 1)">'+cardCorner+'</g>'+
+    '<g transform="translate(5 190) scale(1 -1)">'+cardCorner+'</g><g transform="translate(151 190) scale(-1 -1)">'+cardCorner+'</g></g>';
+}
+
+
+const masterSource='./assets/game-6.png';
+const rollFaceArtwork='./assets/game-7.png';
+const uiSource='./assets/game-8.png';
+const itemSource='./assets/game-9.png';
+const poseSource='./assets/game-10.png';
+const avatarsSource='./assets/game-11.png';
+const cardArtwork='./assets/game-12.png';
+const tabletopArtwork='./assets/game-13.png';
+const positionArtwork='./assets/game-14.png';
+const [width,height]=viewSize;
+const svg=document.querySelector('#stage');
+const mobileDock=document.querySelector('#mobile-roll-dock');
+const mobileDockMedia=matchMedia('(max-width: 800px), (pointer: coarse), (max-width: 1050px) and (max-height: 510px) and (orientation: landscape)');
+const birdReveal=document.querySelector('#bird-reveal');
+const rulesDialog=document.querySelector('#game-rules');
+const birdRevealDuration=1650;
+
+const views=document.querySelector('#views');
+const columnControl=document.querySelector('#column');
+const dialog=document.querySelector('#detail');
+const detailArt=document.querySelector('#detail-art');
+const message=document.querySelector('#notice');
+const modes={main:'主界面',player:'当前玩家',rival:'对手牌背',detail:'卡牌详情',hover:'小鸟悬停',egg:'下蛋',launch:'顶飞',equipment:'武器区'};
+const playMode=document.body.hasAttribute('data-play');
+let liveSnapshot=null, liveLegal=[], liveControls=null, liveInstance=null;
+const state={mode:'main',column:0,selected:null,detail:0,die:false};
+const masterMap=mapById['master-canyon'];
+const blockers=new Set(masterMap.nodes.filter(n=>n.obstacle).map(n=>n.id));
+const previewCards=[
+  ['马桶搋子','弹药／装备','搭配手枪，把正上方格子的玩家顶飞。','需按手枪与搋子的组合条件结算。正式游戏按当前自动射击设置触发。',[733,224,105,93]],
+  ['加速前进','功能图鉴','母版中的移动示意。','此处验证卡牌展示，正式效果等待规则确认。',[56,423,98,86]],
+  ['弹弓','武器图鉴','母版中的武器原画。','现有游戏使用弓，弹弓在此仅供美术验收。',[259,222,143,101]],
+  ['飞鸟来袭','图鉴示例','母版中的蛋主题卡牌示意。','下蛋效果由小鸟规则管理。',[471,443,90,65]],
+  ['手枪','公开武器','沿自己的纵列向小鸟射击，也可按弹药种类结算炸膛或顶飞。','搭配相应弹药。公开装备槽仅展示当前装备。',[92,228,123,81]],
+  ['弓','公开武器','装备箭后可射击合法目标。','瞄准小鸟时须位于地图最上排。',[617,8,337,320]],
+];
+const $=selector=>document.querySelector(selector);
+const rect=(x,y,w,h,rx=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'"/>';
+const path=(d)=>'<path d="'+d+'"/>';
+const textAt=(x,y,value,cls='',other='')=>'<text x="'+x+'" y="'+y+'" class="'+cls+'" '+other+'>'+value+'</text>';
+const rawImage=(id,w,h,href)=>'<image id="'+id+'" width="'+w+'" height="'+h+'" href="'+href+'"/>';
+const texture=(id='master',transform='')=>'<use href="#'+id+'"'+(transform?' transform="'+transform+'"':'')+'/>';
+const cut=(id,content=texture())=>'<g clip-path="url(#'+id+')">'+content+'</g>';
+const clip=(id,shape)=>'<clipPath id="'+id+'" clipPathUnits="userSpaceOnUse">'+shape+'</clipPath>';
+const linkKeys=bridgeShapes.map(([a,b])=>'bridge-'+a+'-'+b);
+const squareKeys=tileShapes.map((_,i)=>'stone-'+(i+1));
+const handKeys=handPartPaths.map((_,i)=>'hand-'+i);
+
+const cuts={
+  ...Object.fromEntries(Object.entries(silhouettes).map(([id,d])=>[id,path(d)])),
+  ...Object.fromEntries(Object.entries(hudParts).map(([id,r])=>[id,rect(...r)])),
+  ...Object.fromEntries(tileShapes.map((d,i)=>[squareKeys[i],path(d)])),
+  ...Object.fromEntries(bridgeShapes.map(([, ,d],i)=>[linkKeys[i],path(d)])),
+  ...Object.fromEntries(handPartPaths.map((d,i)=>[handKeys[i],path(d)])),
+  sky:rect(0,0,width,309),land:rect(0,309,width,777),
+  landRecovery:path('M443 305L587 304L589 449L577 495L547 615L524 714L429 717L439 613L445 497Z'),
+  upperRecovery:path('M445 174L586 174L589 307H443Z'),
+  dockRepair:rect(332,873,1110,179,12),
+  slotBack:rect(488,665,22,27), cardBackArt:rect(1228,215,194,264,21),
+  birdGround:path('M397 115Q429 93 474 107L472 61L520 47L598 52L674 41L690 92L686 110L712 136L706 178L681 229L651 243L421 241L392 213Z'),
+  leftRepair:rect(381,45,347,260),
+  liveDock:rect(341,874,504,155,14),
+  diceBed:path('M945 953Q946 932 967 919L979 905L1002 904Q1040 883 1075 898L1100 907Q1121 913 1133 937V1015Q1130 1039 1108 1051H985Q951 1048 942 1020Z'),
+  diceBedFade:path('M927 954Q928 925 951 913L970 895L1000 889Q1042 879 1084 889L1113 904Q1137 912 1144 935V1017Q1137 1044 1117 1059H978Q942 1053 928 1022Z'),
+  rollFace:path('M1188 916Q1164 917 1152 932Q1138 948 1139 972Q1141 1003 1167 1016Q1178 1021 1199 1021H1368Q1394 1021 1409 1005Q1421 992 1421 971Q1421 947 1406 930Q1392 916 1369 916Z'),
+  cleanRock:path('M677 462L683 444L698 438L706 414L711 404L723 400L726 391L768 374L789 379L797 402L806 402L813 407L817 422L829 428L835 440L841 462L825 466L818 466L816 471L810 473L807 483L795 487L792 478L778 478L758 480L748 474L724 478L711 482L697 480L680 471Z'),
+  liveChestGround:path('M694 563L697 528L722 505L761 508L799 516L827 502L919 497L939 510L941 563L902 590L873 590L866 624L841 630L818 653L724 652L699 629Z'),
+  p1Cleanup:path('M438 414L436 386L449 347L490 315L536 310L570 313L600 321L605 368L575 415L553 455L480 461Z'),
+  p2Cleanup:path('M975 570Q990 537 1018 525Q1056 510 1084 511L1116 505L1142 493L1175 510L1182 579L1134 620L1122 655L1000 655L978 615Z'),
+  skyPatch:rect(730,8,477,311), skyLandPatch:rect(750,300,166,49),
+  leftSkyRetouch:path('M361 133Q364 82 424 78L444 42Q481 15 542 23L680 20Q720 25 735 72L749 163Q753 213 717 251L663 267H408Q357 260 355 217Z'),
+  skyRetouch:path('M746 215Q777 170 831 131L835 58Q865 46 909 45L970 42L1069 46L1146 59L1192 92L1186 158L1141 192L1124 211L1062 232L944 246L881 259L849 287L777 294L742 267Z'),
+  airSparks:path('M839 75L873 58L934 58L947 137L876 151L839 127ZM769 157L857 128L864 209L838 248L774 228ZM1069 60L1175 60L1183 146L1120 154L1060 127Z'),
+};
+const mask=(name,removed,soft=[],softFilter='feather-cut')=>'<mask id="'+name+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+width+'" height="'+height+'" style="mask-type:luminance">'+
+  '<g fill="#fff">'+rect(0,0,width,height)+'</g><g fill="#000">'+removed.map(id=>cuts[id]).join('')+'</g>'+
+  '<g fill="#000" filter="url(#'+softFilter+')">'+soft.map(id=>cuts[id]).join('')+'</g></mask>';
+const sceneryCutouts=[
+  'logo','bird','birdAccent','air','arc','p1','p1Seat','p2','p2Seat',
+  'rock2','rock7','chest','sign','dock','bag',...squareKeys,...linkKeys,...Object.keys(hudParts),
+];
+const sandCuts=['liveChestGround','p2Cleanup','rock2','rock7','rayRepair'];
+const liveTransientCuts=['p1','p1Seat','p1Cleanup','p2','p2Seat','chest','sign'];
+const cleanMaster=()=>'<g mask="url(#clean-master)">'+texture()+'</g>';
+const tileMattes=()=>({
+  1:mask('node-matte-1',['p1','p1Seat',...(!playMode&&state.column!==0?['rayRepair']:[]),...(playMode?['p1Cleanup']:[])]),
+  2:mask('node-matte-2',['rock2']),
+  5:mask('node-matte-5',['chest','sign']),
+  6:mask('node-matte-6',['p2','p2Seat',...(state.mode==='launch'||playMode?['p2Cleanup']:[])]),
+  7:mask('node-matte-7',['rock7',...(!playMode&&state.column!==0?['rayRepair']:[])]),
+});
+const defs=()=>'<defs>'+rawImage('master',width,height,masterSource)+rawImage('ui-atlas',width,height,uiSource)+rawImage('game-items',1536,1024,itemSource)+(playMode?rawImage('live-poses',2172,724,poseSource)+rawImage('live-avatars',1536,1024,avatarsSource)+rawImage('live-card-atlas',1448,1086,cardArtwork)+rawImage('live-tabletop-atlas',1247,1261,tabletopArtwork)+rawImage('live-position-atlas',1263,1245,positionArtwork):'')+
+  Object.entries(cuts).map(([id,shape])=>clip(id,shape)).join('')+
+  '<filter id="bird-key" filterUnits="userSpaceOnUse" x="377" y="22" width="354" height="234" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 10 0 -10 1 2.5" result="keyed"/><feComposite in="keyed" in2="SourceAlpha" operator="in"/></filter>'+
+  '<filter id="sky-edge" x="-30%" y="-35%" width="160%" height="170%"><feGaussianBlur stdDeviation="17"/></filter>'+
+  '<filter id="live-alpha" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="13" intercept="-11.63"/></feComponentTransfer></filter>'+
+  '<filter id="feather-cut" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="13"/></filter>'+
+  (playMode?diceV25Defs+v26BoardDefs():'')+
+  mask('scenery-matte',[...sceneryCutouts,...(!playMode&&state.column!==0?['rayRepair']:[]),...(!playMode&&state.mode==='launch'?['p2Cleanup']:[])],state.mode==='launch'?[]:['horizonRepair','airSparks',...(state.column?['birdGround']:[])])+
+  '<filter id="sand-edge" x="-30%" y="-30%" width="160%" height="160%"><feMorphology operator="dilate" radius="7"/><feGaussianBlur stdDeviation="5"/></filter>'+
+  '<filter id="sand-collar" x="-30%" y="-30%" width="160%" height="160%"><feMorphology operator="dilate" radius="16"/><feGaussianBlur stdDeviation="4"/></filter>'+
+  (playMode?mask('clean-master',liveTransientCuts,sandCuts,'sand-edge')+
+    sandCuts.map(id=>'<mask id="mend-'+id+'" maskUnits="userSpaceOnUse" x="0" y="0" width="1448" height="1086"><g fill="#fff" filter="url(#sand-collar)">'+cuts[id]+'</g></mask>').join('')+
+    '<mask id="left-sky-matte" maskUnits="userSpaceOnUse" x="0" y="0" width="1448" height="309"><g fill="#fff" filter="url(#sky-edge)">'+cuts.leftSkyRetouch+'</g></mask>'+
+    '<mask id="sky-retouch-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1448" height="309"><g fill="#fff" filter="url(#feather-cut)">'+cuts.skyRetouch+'</g></mask>':'')+
+  mask('beam-matte',sceneryCutouts,state.mode==='launch'?[]:['horizonRepair','airSparks'])+Object.values(tileMattes()).join('')+mask('launch-bridge-matte',['p2Cleanup'])+
+  '<filter id="focus-glow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ffbd4a" flood-opacity=".96"/></filter>'+
+  '<filter id="warm-glow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#ffe78a" flood-opacity="1"/></filter>'+
+  '<linearGradient id="sky-seam" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#387fd0"/><stop offset=".58" stop-color="#5f94de"/><stop offset="1" stop-color="#8caee6"/></linearGradient>'+
+  '<radialGradient id="pawn-contact"><stop stop-color="#442719" stop-opacity=".86"/><stop offset=".65" stop-color="#4c2818" stop-opacity=".48"/><stop offset="1" stop-color="#4c2818" stop-opacity="0"/></radialGradient>'+
+  '<linearGradient id="v26-attack-wash" x2="0" y2="1"><stop stop-color="#ffbd68" stop-opacity=".19"/><stop offset=".62" stop-color="#ffc575" stop-opacity=".095"/><stop offset="1" stop-color="#ffc575" stop-opacity=".04"/></linearGradient>'+
+  '<linearGradient id="beam" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffb66a" stop-opacity=".46"/><stop offset="1" stop-color="#ffb65c" stop-opacity=".12"/></linearGradient>'+
+  '<linearGradient id="wood" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#926347"/><stop offset="1" stop-color="#523125"/></linearGradient>'+
+  '<filter id="bridge-shadow"><feGaussianBlur stdDeviation="2.8"/></filter>'+
+  '<linearGradient id="bridge-wall" x2="0" y2="1"><stop stop-color="#ae7550"/><stop offset=".7" stop-color="#84553e"/><stop offset="1" stop-color="#684234"/></linearGradient>'+
+  '<linearGradient id="bridge-stone" x2=".14" y2="1"><stop stop-color="#ffe0a9"/><stop offset=".44" stop-color="#e5b680"/><stop offset="1" stop-color="#bd8256"/></linearGradient>'+
+  '<filter id="sand-grain" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".21" numOctaves="2" seed="17" result="grain"/><feColorMatrix in="grain" type="matrix" values="0 0 0 0 .57 0 0 0 0 .31 0 0 0 0 .17 0 0 0 .28 -.018" result="tint"/><feComposite in="tint" in2="SourceGraphic" operator="in" result="grit"/><feBlend in="SourceGraphic" in2="grit" mode="multiply"/></filter>'+
+  '<linearGradient id="sand-mix" gradientUnits="userSpaceOnUse" x1="0" y1="480" x2="0" y2="670"><stop stop-color="#e7a66c"/><stop offset=".54" stop-color="#f4b67a"/><stop offset="1" stop-color="#f1b486"/></linearGradient>'+
+  '<linearGradient id="plate" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffe6bb"/><stop offset="1" stop-color="#f7cd93"/></linearGradient>'+
+  '<linearGradient id="dock-patch" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#79513d"/><stop offset=".55" stop-color="#603e30"/><stop offset="1" stop-color="#6c4839"/></linearGradient>'+
+  clip('tile-template-3',cuts['stone-3'])+
+  clip('tile-template-8',cuts['stone-8'])+
+  '</defs>';
+
+function sampled(id,src,dst,atlas='master'){
+  const [sx,sy,sw,sh]=src,[dx,dy,dw,dh]=dst;
+  return cut(id,texture(atlas,'translate('+dx+' '+dy+') scale('+dw/sw+' '+dh/sh+') translate('+(-sx)+' '+(-sy)+')'));
+}
+
+function scenery(){
+  // Patches use pixels from unoccupied parts of the same master, never a replacement landscape.
+  const raw='<g mask="url(#scenery-matte)">'+(playMode?cleanMaster():texture())+'</g>';
+  const groundPatch=sampled('landRecovery',[601,305,50,418],[428,305,164,418]);
+  const skyPatch=cut('upperRecovery','<rect x="440" y="171" width="154" height="141" fill="url(#sky-seam)"/>'+sampled('upperRecovery',playMode?[303,199,82,112]:[297,168,113,141],[442,168,148,141]));
+  const airPatch=cut('skyPatch','<rect x="730" y="8" width="477" height="311" fill="url(#sky-seam)"/>')+
+    sampled('skyLandPatch',[603,302,123,50],[749,300,168,50]);
+  const liveRayGround=texture('master','translate(397 0) scale(1.78 1) translate(-597 0)');
+  const liveRayPatch='<g mask="url(#mend-rayRepair)"><rect x="397" y="160" width="231" height="165" fill="url(#sky-seam)"/>'+
+    '<svg x="401" y="211" width="225" height="101" viewBox="267 211 137 101" preserveAspectRatio="none" overflow="hidden">'+texture()+'</svg>'+
+    '<svg x="396" y="309" width="234" height="440" viewBox="396 309 234 440" overflow="hidden">'+liveRayGround+'</svg></g>';
+  const restoreRay=playMode?liveRayPatch:state.column===0?cut('rayRepair','<g mask="url(#beam-matte)">'+texture()+'</g>'):groundPatch+skyPatch;
+  const groundUnderPlayer=!playMode&&state.mode==='launch'?sampled('p2Cleanup',[604,505,70,61],[971,496,214,163]):'';
+  const birdBehind=state.column?cut('leftRepair','<rect x="381" y="45" width="347" height="260" fill="url(#sky-seam)"/>'):'';
+  const liveBirdCover=playMode&&state.column?'<g mask="url(#left-sky-matte)"><rect x="313" width="480" height="309" fill="url(#sky-seam)"/></g>':'';
+  const ground=playMode?'<image width="1448" height="1086" href="'+v26Ground+'" mask="url(#v26-terrain-matte)" pointer-events="none"/>':'';
+  return '<g data-component="scenery" aria-hidden="true">'+birdBehind+restoreRay+airPatch+groundUnderPlayer+
+    cut('sky',raw)+cut('land',raw)+ground+(playMode?'<g mask="url(#sky-retouch-mask)"><rect x="725" width="490" height="308" fill="url(#sky-seam)"/></g>':'')+liveBirdCover+'</g>';
+}
+
+const tilePatchSource={
+  1:['tile-template-3',1015,468,514,469,.97,.98],
+  2:['tile-template-3',1015,468,761,468,1.1,.99],
+  5:['tile-template-8',767,774,768,620,1.06,1.04],
+  6:['tile-template-8',767,773,1054,624,1.10,1.13],
+  7:['tile-template-8',767,774,461,774,1.09,1.01],
+};
+function stone(id){
+  const k='stone-'+id;
+  let base=cut(k,playMode?cleanMaster():texture());
+  if(tilePatchSource[id]||playMode&&id===4){
+    const [template,sx,sy,x,y,kx,ky]=tilePatchSource[id]??['tile-template-8',767,774,483,620,1,1];
+    const patch='<g transform="translate('+x+' '+y+') scale('+kx+' '+ky+') translate('+(-sx)+' '+(-sy)+')">'+cut(template)+'</g>';
+    const original=playMode?cleanMaster():texture();
+    const surface=tilePatchSource[id]?'<g mask="url(#node-matte-'+id+')">'+original+'</g>':original;
+    const fullStone=playMode&&[1,5,6,7].includes(id);
+    const bed='<path d="'+tileShapes[id-1]+'" fill="#aa7255" stroke="#634036" stroke-width="3"/>';
+    base=cut(k,fullStone?bed+patch:patch+surface);
+  }
+  const forbidden=blockers.has(id);
+  const disabled=forbidden||playMode&&!liveLegal.includes(id);
+  return '<g class="tile tap '+(state.selected===id||playMode&&liveLegal.includes(id)?'selected':'')+'" data-component="platform" data-tile="'+id+'" data-press="tile:'+id+
+    '" role="button" tabindex="'+(disabled?-1:0)+'" aria-disabled="'+disabled+'" aria-label="'+id+' 号石台'+(forbidden?'，不可通行':'')+'"><g class="surface">'+base+'</g>'+(playMode?'<path class="tile-target" d="'+tileShapes[id-1]+'"/>':'')+'</g>';
+}
+
+function prop(id,group){
+  return '<g data-component="'+group+'">'+cut(id)+'</g>';
+}
+function bypass(a,b){
+  const [ax,ay]=tileAnchors[a-1], [bx,by]=tileAnchors[b-1];
+  const length=Math.hypot(bx-ax,by-ay);
+  const normal=[(ay-by)/length,(bx-ax)/length];
+  const halfWidth=y=>15+(y-468)*.022;
+  const point=(t,side,depth=0)=>{
+    const y=ay+(by-ay)*t;
+    const across=halfWidth(y)*side;
+    return [+(ax+(bx-ax)*t+normal[0]*across).toFixed(1),+(y+normal[1]*across+depth).toFixed(1)];
+  };
+  const pathFrom=(vertices,closed=false)=>'M'+vertices.map(p=>p.join(' ')).join('L')+(closed?'Z':'');
+  const surface=pathFrom([point(0,-1),point(1,-1),point(1,1),point(0,1)],true);
+  const near=normal[1]<0?-1:1;
+  const thickness=10+(Math.max(ay,by)-468)*.016;
+  const side=pathFrom([point(0,near),point(1,near),point(1,near,thickness),point(0,near,thickness)],true);
+  const shadow='<path d="'+surface+'" fill="#502e24" stroke="#502e24" stroke-width="6" opacity=".29" transform="translate(2 '+(thickness+6)+')" filter="url(#bridge-shadow)"/>';
+  const slabs=Math.max(5,Math.round(length/31));
+  const blocks=Array.from({length:slabs},(_,i)=>{
+    const l=i/slabs,r=(i+1)/slabs;
+    const block=pathFrom([point(l,-.98),point(r,-.98),point(r,.98),point(l,.98)],true);
+    return '<path d="'+block+'" fill="'+(i%3===1?'#a37050':'#fff3d2')+'" opacity="'+(i%3===1?'.08':'.12')+'"/>';
+  }).join('');
+  const joints=Array.from({length:slabs-1},(_,i)=>{
+    const t=(i+1)/slabs, notch=((i%3)-1)*.011;
+    const seam=pathFrom([point(t-.008,-1),point(t+notch,-.26),point(t-.005,.33),point(t+.009,1)]);
+    const sideJoint=pathFrom([point(t+(near===1?.009:-.008),near),point(t+.012,near,thickness)]);
+    const speck=pathFrom([point(t+.028,-.35),point(t+.045,-.48),point(t+.061,-.39)]);
+    return '<path d="'+seam+'" fill="none" stroke="#8d5c40" stroke-width="1.9"/>'+
+      '<path d="'+seam+'" fill="none" stroke="#fff0c6" stroke-width="1" opacity=".6" transform="translate(1.6 1)"/>'+
+      '<path d="'+sideJoint+'" fill="none" stroke="#674131" stroke-width="1.8"/>'+
+      '<path d="'+speck+'" fill="none" stroke="#9a694b" stroke-width="1.25" opacity=".55"/>';
+  }).join('');
+  return '<g data-component="bridge" data-from="'+a+'" data-to="'+b+'">'+shadow+
+    '<path d="'+side+'" fill="url(#bridge-wall)" stroke="#654130" stroke-width="2.3"/>'+
+    '<path d="'+surface+'" fill="url(#bridge-stone)" stroke="#986444" stroke-width="2.4"/>'+
+    '<path d="'+surface+'" fill="none" stroke="#ffe4b3" stroke-width="1" opacity=".85"/>'+blocks+joints+'</g>';
+}
+function renderBoardScene(){
+  if(playMode) return v26Board(masterMap,{
+    platform(id,art){
+      const enabled=liveLegal.includes(id), blocked=blockers.has(id);
+      return '<g class="tile tap" data-component="platform" data-tile="'+id+'" data-press="tile:'+id+
+        '" role="button" tabindex="'+(enabled?0:-1)+'" aria-disabled="'+(!enabled)+'" aria-label="'+id+' 号石台'+
+        (blocked?'，不可通行':'')+'">'+art+v26TileOutline(id,'class="tile-target" fill="transparent"')+'</g>';
+    },
+    obstacle(id){
+      const [x,y]=tileAnchors[id-1], [sx,sy]=tileAnchors[1];
+      return '<g data-component="obstacle" data-tile="'+id+'" transform="translate('+(x-sx)+' '+(y-sy)+')">'+
+        '<ellipse cx="765" cy="473" rx="85" ry="21" fill="url(#v26-contact)" opacity=".57"/>'+cut('cleanRock')+'</g>';
+    },
+  });
+  const extra=playMode?masterMap.edges.filter(([a,b])=>!linkKeys.includes('bridge-'+a+'-'+b)).map(([a,b])=>bypass(a,b)).join(''):'';
+  const rocks=playMode?[...blockers].map(pos=>{
+    const [x,y]=tileAnchors[pos-1];
+    const [sx,sy]=tileAnchors[1];
+    return '<g data-component="obstacle" data-tile="'+pos+'" transform="translate('+(x-sx)+' '+(y-sy)+')">'+cut('rock2')+'</g>';
+  }).join(''):prop('rock2','obstacle')+prop('rock7','obstacle');
+  return '<g data-component="board" data-layer="terrain">'+extra+bridgeShapes.map(([a,b,d])=>{
+    const id='bridge-'+a+'-'+b;
+    const raised=state.mode==='launch'&&a===3&&b===6;
+    const cleanedBridge=['bridge-1-4','bridge-2-5','bridge-3-6','bridge-4-7'].includes(id);
+    if(playMode&&cleanedBridge)return bypass(a,b);
+    const foundation='<path d="'+d+'" fill="url(#bridge-stone)" stroke="#bf8b5d" stroke-width="3"/>';
+    const art=playMode?cut(id,foundation+cleanMaster()):raised?cut(id,texture('master','translate(14 24)')+'<g mask="url(#launch-bridge-matte)">'+texture()+'</g>'):cut(id);
+    return '<g data-component="bridge" data-from="'+a+'" data-to="'+b+'">'+art+'</g>';
+  }).join('')+
+    tileAnchors.map((_,i)=>stone(i+1)).join('')+
+    rocks+(playMode?'':prop('chest','treasure')+prop('sign','treasure-sign'))+'</g>';
+}
+
+function hitGroup(id,label,action,component,extra='',enabled=true){
+  return '<g role="button" tabindex="'+(enabled?0:-1)+'" aria-disabled="'+(!enabled)+'" class="tap" data-component="'+component+'" data-press="'+action+'" aria-label="'+label+'"><g class="surface">'+cut(id)+'</g>'+extra+'</g>';
+}
+function playerBadge(index){
+  const key=index===0?'playerOne':'playerTwo', y=index===0?420:594;
+  const player= index===0?'阿卷':'大头';
+  const value=liveSnapshot?liveSnapshot.players[index].score:index===0?2:1;
+  const controls=playMode?'class="tap private-control" role="button" tabindex="0" data-press="seat:'+index+'"':'role="group"';
+  return '<g data-component="player-info" data-seat="'+index+'" '+controls+' aria-label="'+player+'，积分 '+value+' / '+(liveSnapshot?.targetScore??10)+(playMode?'，查看此席位手牌':'')+'">'+cut(key)+
+    '<rect x="239" y="'+(y-36)+'" width="53" height="43" rx="9" fill="url(#plate)"/>'+textAt(263,y,value,'meter-value','text-anchor="middle"')+
+    '<rect x="215" y="'+(y+11)+'" width="72" height="6" rx="3" fill="#bd8754"/><rect x="215" y="'+(y+11)+'" width="'+(Math.min(1,value/(liveSnapshot?.targetScore??10))*72)+'" height="6" rx="3" fill="#ffcf65"/>'+
+    (playMode?'<rect x="4" y="'+(index===0?308:482)+'" width="316" height="155" rx="25" fill="transparent"/>':'')+'</g>';
+}
+
+function boardStateEffects(){
+  const chest=liveSnapshot?.chest;
+  return '<g data-layer="board-state" pointer-events="none">'+
+    (chest?v26TileOutline(chest,'data-treasure-glow="" fill="#ffc853" fill-opacity=".11" stroke="#fff1b0" stroke-opacity=".6" stroke-width="2.4"',.91):'')+
+    liveLegal.map(id=>v26TileOutline(id,'data-board-focus="'+id+'" fill="#fff1b0" fill-opacity=".11" stroke="#fff3c4" stroke-width="2.8" stroke-dasharray="10 7" stroke-linecap="round"',.86)).join('')+'</g>';
+}
+
+function v26AttackColumn(column,arrow){
+  const centers=[tileAnchors[column][0]+4,tileAnchors[column][0],tileAnchors[column+3][0],tileAnchors[column+6][0]];
+  const rows=[194,tileAnchors[column][1],tileAnchors[column+3][1],tileAnchors[column+6][1]+15];
+  const margins=[43,42,46,50];
+  const points=side=>centers.map((x,i)=>(x+side*margins[i])+' '+rows[i]);
+  const left=points(-1),right=points(1),edges='M'+left.join('L')+' M'+right.join('L');
+  return '<path d="M'+left.concat(right.toReversed()).join('L')+'Z" fill="url(#v26-attack-wash)"/>'+
+    '<path d="'+edges+'" stroke="#8d4f2f" stroke-opacity=".48" stroke-width="4.8" stroke-dasharray="14 10" fill="none"/>'+
+    '<path d="'+edges+'" stroke="#fff0ca" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="14 10" fill="none"/>'+
+    '<path d="'+arrow+'" fill="#fff0c6" fill-opacity=".91" stroke="#b86337" stroke-width="2.6" stroke-linejoin="round"/>';
+}
+
+function hoverBird(){
+  const rear=tileAnchors[state.column][0];
+  const delta=rear-514;
+  const center=rear+4;
+  const goal=tileAnchors[state.column+6][0]+5;
+  const emphasized=state.mode==='hover'||state.mode==='egg';
+  const arrow='M'+(center-7)+' 235h14v39h13l-20 25-20-25h13Z';
+  const ray='<g class="trace" data-component="attack-column" data-column="'+state.column+'" aria-label="小鸟攻击第 '+(state.column+1)+' 列">'+(playMode?v26AttackColumn(state.column,arrow):state.column===0?'':
+    '<path d="M'+(center-61)+' 193L'+(center+61)+' 193L'+(goal+54)+' 741L'+(goal-52)+' 741Z" fill="url(#beam)" opacity="'+(emphasized?'1':'.79')+'"/>'+
+    '<path d="M'+(center-61)+' 194Q'+(center-54)+' 450 '+(goal-52)+' 740 M'+(center+61)+' 194Q'+(center+61)+' 450 '+(goal+54)+' 740" stroke="#ffc05f" stroke-width="7" opacity=".72" fill="none"/>'+
+    '<path d="M'+(center-61)+' 194Q'+(center-54)+' 450 '+(goal-52)+' 740 M'+(center+61)+' 194Q'+(center+61)+' 450 '+(goal+54)+' 740" stroke="#fff5cd" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="16 12" fill="none"/>'+
+    '<path d="'+arrow+'" fill="#ffedbf" stroke="#e3772c" stroke-width="3.2" stroke-linejoin="round"/>')+'</g>';
+  const bird='<g data-component="bird" data-column="'+state.column+'" transform="translate('+delta+' 0)"><g class="sway"'+(playMode?' filter="url(#bird-key)"':'')+'>'+cut('bird')+cut('birdAccent')+'</g></g>';
+  return {ray,bird,center};
+}
+function actors(){
+  if(liveSnapshot) return '<g data-component="characters">'+liveSnapshot.players.map((p,i)=>[p,i]).sort(([a],[b])=>(a.pos??0)-(b.pos??0)).map(([p,i])=>livePawn(i,p)).join('')+'</g>';
+  return '<g data-component="characters">'+prop('p1Seat','player-base')+prop('p1','player')+
+    (state.mode==='launch'?'<g class="arc-live" data-component="launch-arc">'+cut('arc')+'</g>'+prop('air','airborne-player'):prop('p2Seat','player-base')+prop('p2','player'))+'</g>';
+}
+function egg(center){
+  if(state.mode!=='egg') return '';
+  const y=419;
+  return '<g class="egg-flight" data-component="egg" data-column="'+state.column+'" style="--rise:'+(222-y)+'px"><ellipse cx="'+center+'" cy="'+y+'" rx="16" ry="22" fill="#fff0ca" stroke="#874c26" stroke-width="3.5"/>'+
+    '<ellipse cx="'+(center-5)+'" cy="'+(y+6)+'" rx="6" ry="4" fill="#d39c66"/><circle cx="'+(center+7)+'" cy="'+(y-5)+'" r="3" fill="#d39c66"/></g>';
+}
+
+function cardBack(i) {
+  const offsets=[[346,880,-10],[471,875,-4],[596,875,3],[714,883,10]];
+  const [x,y,angle]=offsets[i];
+  return '<g class="reveal-backs" aria-label="隐藏手牌 '+(i+1)+'"><g transform="translate('+x+' '+y+') rotate('+angle+' 62 68) scale(.66 .53) translate(-1228 -215)">'+cut('cardBackArt',texture('ui-atlas'))+'</g></g>';
+}
+function hand(){
+  if(liveSnapshot) return '<g data-private-zone="hand">'+renderLiveHand()+'</g>';
+  return '<g data-component="hand" aria-label="'+(state.mode==='rival'?'对手手牌，四张牌背':'当前玩家手牌')+'">'+cut('handLabel')+
+    handKeys.map((key,i)=>state.mode==='rival'?cardBack(i):hitGroup(key,previewCards[i][0]+'，查看详情','card:'+i,'hand-card')).join('')+'</g>';
+}
+function workbench(){
+  const wood='<rect x="'+(playMode?225:330)+'" y="870" width="'+(playMode?1220:1115)+'" height="187" rx="13" fill="url(#dock-patch)"/>';
+  // Restore original rock grain wherever the moving controls have been lifted.
+  const grain=playMode?sampled('liveDock',[328,1027,510,57],[341,874,504,155]):sampled('dockRepair',[258,1027,1090,24],[331,875,1113,177]);
+  const controls=mask('dock-controls-matte',[...handKeys,'handLabel','dieLabel','bag',...(playMode?['diceBed','rollFace']:['die','roll'])],playMode?['liveDock','diceBedFade']:[]);
+  const diceBed=playMode?'<g mask="url(#dice-bed-edge)">'+
+    '<rect x="899" y="858" width="274" height="225" fill="#634332"/>'+
+    '<svg x="899" y="858" width="274" height="225" viewBox="937 1045 210 35" opacity=".58" preserveAspectRatio="none" overflow="hidden">'+texture()+'</svg></g>':'';
+  const diceBedMask=playMode?'<mask id="dice-bed-edge" maskUnits="userSpaceOnUse" x="889" y="847" width="292" height="229">'+
+    '<g filter="url(#feather-cut)" fill="white">'+cuts.diceBedFade+'</g><g fill="white">'+cuts.diceBed+'</g></mask>':'';
+  const rollDock=playMode?'<g data-component="roll-dock">'+cut('dieLabel')+cubeMarkup(liveSnapshot.rolled??1)+renderTurnStatus()+
+    rollButtonMarkup(liveControls.canRoll,cut('rollFace','<image x="1137" y="913" width="287" height="111" href="'+rollFaceArtwork+'"/>'))+'</g>':cut('dieLabel')+'<g data-component="dice" class="'+
+    (state.die?'die-rolling':'')+'" aria-label="单个六面骰">'+cut('die')+'</g>'+hitGroup('roll','掷骰子 · 视觉演示','roll','roll-button');
+  return '<g data-component="workbench"><defs>'+controls+diceBedMask+'</defs>'+cut('dock',wood+'<g opacity=".52">'+grain+'</g>'+diceBed+'<g mask="url(#dock-controls-matte)">'+texture()+'</g>')+
+    prop('bag','foreground')+hand()+rollDock+'</g>';
+}
+
+function renderTurnStatus(){
+  const name=liveSnapshot.players[liveSnapshot.actor]?.name;
+  const label=liveSnapshot.phase==='action'&&liveControls.canRoll?'轮到'+name+'行动':liveControls.phase;
+  return '<g data-component="turn-status" role="status" aria-label="'+label+'">'+
+    '<path d="M1166 872H1394Q1404 872 1408 879L1410 884L1408 895Q1404 901 1394 901H1166Q1156 901 1152 895L1149 885L1152 878Q1156 872 1166 872Z" fill="url(#wood)" stroke="#e7b87d" stroke-width="1.6"/>'+
+    textAt(1279,894,label,'live-turn-label','text-anchor="middle"')+'</g>';
+}
+
+function equipment(){
+  if(liveSnapshot) return renderLiveEquipment();
+  let html='<g data-component="equipment" aria-label="公开武器区"><g class="tap" role="button" tabindex="0" data-press="equipment" aria-label="展开公开武器">'+
+    '<rect class="surface" x="1204" y="208" width="175" height="36" rx="10" fill="#76452c" stroke="#ffc57d" stroke-width="2"/>'+
+    textAt(1291,232,'公开武器', 'caption','text-anchor="middle"')+'</g>';
+  if(state.mode==='equipment'){
+    const x=1164,y=253;
+    html+='<rect x="'+x+'" y="'+y+'" width="241" height="201" rx="16" fill="url(#wood)" stroke="#c58844" stroke-width="5"/>'+
+      '<rect x="'+(x+7)+'" y="'+(y+7)+'" width="227" height="187" rx="12" fill="none" stroke="#ffe1a7" stroke-width="1.6"/>'+
+      textAt(x+20,y+34,'装备槽 · 公开','caption');
+    for(const [i,label] of ['阿卷','大头'].entries()){
+      const px=x+16+i*109,py=y+48;
+      const clipID='equip-slot-'+i;
+      const [sx,sy,sw,sh]=previewCards[4+i][4];
+      const scale=Math.min(80/sw,66/sh);
+      const atlas=i===0?'ui-atlas':'game-items';
+      html+='<g class="tap" role="button" tabindex="0" aria-label="'+label+previewCards[4+i][0]+'，查看装备" data-press="card:'+(4+i)+'">'+
+        '<rect class="surface" x="'+px+'" y="'+py+'" width="101" height="123" rx="9" fill="url(#plate)" stroke="#dc9952" stroke-width="2.5"/>'+
+        '<defs>'+clip(clipID,rect(px+7,py+8,87,76,5))+'</defs>'+
+        cut(clipID,texture(atlas,'translate('+(px+(101-sw*scale)/2)+' '+(py+8+(76-sh*scale)/2)+') scale('+scale+') translate('+(-sx)+' '+(-sy)+')'))+
+        textAt(px+50,py+109,label+' · '+previewCards[4+i][0],'caption','text-anchor="middle" style="font-size:15px"')+'</g>';
+    }
+  }
+  return html+'</g>';
+}
+
+function renderLiveTreasure(){
+  if(liveSnapshot.chest===null)return '';
+  const [x,y]=tileAnchors[liveSnapshot.chest-1];
+  const art=liveIcon('chest',[-54,-66,108,106]);
+  return '<g data-component="live-chest" data-tile="'+liveSnapshot.chest+'" transform="translate('+x+' '+(y-16)+')" pointer-events="none">'+
+    '<defs>'+clip('chest-upper',rect(-55,-70,110,55))+clip('chest-lower',rect(-55,-15,110,55))+'</defs>'+
+    '<ellipse cx="0" cy="32" rx="43" ry="10" fill="#542f20" opacity=".37"/>'+
+    cut('chest-lower',art.replaceAll('live-icon-','chest-body-icon-'))+
+    '<g data-component="lid">'+cut('chest-upper',art)+'</g></g>';
+}
+
+function publicStatuses(){
+  const {birdStatus,players,tick}=liveSnapshot;
+  const sky=[birdStatus.fixed?['feed','固定 '+birdStatus.fixed+' 次']:null,
+    birdStatus.flight?['flight','边飞边下蛋 '+birdStatus.flight+' 次']:null,
+    birdStatus.rage?['rage','暴躁小鸟']:null].filter(Boolean);
+  const ribbon=(x,y,w,copy,attributes='')=>'<g '+attributes+'><rect x="'+x+'" y="'+y+'" width="'+w+'" height="31" rx="9" fill="url(#wood)" stroke="#eeb779" stroke-width="2"/>'+
+    textAt(x+w/2,y+21,copy,'live-weapon-label','text-anchor="middle"')+'</g>';
+  return '<g data-component="public-statuses">'+sky.map(([key,copy],i)=>
+    ribbon(1154,209+i*35,240,copy,'role="button" tabindex="0" class="tap" data-press="bird-card:'+key+'"')).join('')+
+    players.map((p,id)=>p.deployed.map(({key,expires})=>ribbon(12,id===0?276:449,169,
+      cards[key][0]+' · '+(expires-tick),'data-component="deployed-defense" data-seat="'+id+'"')).join('')).join('')+'</g>';
+}
+
+async function showBirdDraw(key){
+  birdReveal.dataset.card=key;
+  birdReveal.innerHTML='<svg viewBox="0 0 156 197" aria-hidden="true">'+cardFace(key,'bird-reveal-face')+'</svg>'+
+    '<div><strong>'+birdCards[key][0]+'</strong><p>'+birdEffects[key]+'</p></div>';
+  birdReveal.hidden=false;
+  try{await new Promise(resolve=>setTimeout(resolve,birdRevealDuration));}
+  finally{birdReveal.hidden=true;birdReveal.replaceChildren();}
+}
+
+function showBirdStatus(key){
+  const details={
+    feed:['鸟饲料','固定接下来两次小鸟行动。期间小鸟可下蛋，位置保持不变。','消耗一个主动行动。'],
+    flight:[birdCards.flight[0],'接下来三次小鸟行动中，只要实际移动便额外投下一枚普通蛋。','公开倒计数。'],
+    rage:[birdCards.rage[0],'每次小鸟行动最多抽两张牌，新淘汰发生时立即结束强化。','状态在小局结束时清除。'],
+  };
+  if(!details[key])return;
+  const [name,effect,limit]=details[key];
+  const remaining=key==='feed'||key==='flight'?'剩余 '+liveSnapshot.birdStatus[key==='feed'?'fixed':'flight']+' 次行动。':'持续至有新玩家淘汰。';
+  showLiveCard(key,name,'公开状态',effect,remaining,limit,[]);
+}
+
+function renderLiveEquipment(){
+  return '<g data-component="equipment" aria-label="玩家积分下方的公开武器">'+liveSnapshot.players.map((p,i)=>{
+    const y=i===0?462:635;
+    return '<g class="tap live-weapon" data-seat="'+i+'" data-press="weapon:'+i+'" role="button" tabindex="'+(p.weapon?0:-1)+'" aria-disabled="'+(!p.weapon)+'" aria-label="'+p.name+'，公开武器，'+(p.weapon?cards[p.weapon][0]:'未装备')+'">'+
+      '<rect x="91" y="'+y+'" width="215" height="30" rx="8" fill="url(#wood)" stroke="#ecb768" stroke-width="2.5"/>'+
+      (p.weapon?liveIcon(p.weapon,[100,y+3,30,24]):'')+textAt(142,y+21,p.weapon?'武器 · '+cards[p.weapon][0]+' '+p.weaponUses+'/'+rules.weaponDurability[p.weapon]:'武器 · 未装备','live-weapon-label')+'</g>';
+  }).join('')+'</g>';
+}
+
+function renderTrapMarkers(){
+  return liveSnapshot.traps.map(({pos})=>{
+    const [x,y]=tileAnchors[pos-1];
+    return '<g data-component="unknown-trap" data-tile="'+pos+'" role="img" aria-label="'+pos+' 号石台有未知陷阱">'+
+      v26TileOutline(pos,'class="trap-outline" fill="none" stroke="#813d2e" stroke-width="3.3"',.94)+
+      '<g transform="translate('+(x+39)+' '+(y+33)+')"><path d="M-13 0L-6-11H6L13 0L6 11H-6Z" fill="#66352c" stroke="#ffd18c" stroke-width="2"/>'+
+      '<text y="6" text-anchor="middle" class="trap-question">?</text></g></g>';
+  }).join('');
+}
+
+function liveCardBack(x,y,w,h){
+  return '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="1228 215 194 264" overflow="hidden" aria-hidden="true">'+
+    cut('cardBackArt',texture('ui-atlas'))+'</svg>';
+}
+
+function rivalHand(){
+  const p=liveSnapshot.players[1-liveControls.handSeat];
+  if(!p.handCount)return '';
+  return '<g data-component="rival-hand" role="img" aria-label="对手有 '+p.handCount+' 张隐藏手牌" pointer-events="none">'+
+    '<rect x="65" y="673" width="206" height="55" rx="13" fill="url(#wood)" stroke="#d7a263" stroke-width="2.5"/>'+
+    Array.from({length:p.handCount},(_,i)=>liveCardBack(78+12*i,677,32,43)).join('')+
+    textAt(206,705,'对手手牌 · '+p.handCount,'live-weapon-label','text-anchor="middle"')+'</g>';
+}
+
+function renderLiveHand(){
+  const p=liveSnapshot.players[liveControls.handSeat];
+  const count=p.handCount;
+  const step=count>4?76:120;
+  const label=(liveControls.handOpen?'收起手牌':'查看手牌')+' · '+count;
+  const toggle='<g class="tap private-control live-hand-toggle" data-press="hand" role="button" tabindex="0"'+
+    ' aria-expanded="'+liveControls.handOpen+'" aria-label="'+p.name+'，'+label+'">'+
+    '<rect class="surface" x="230" y="927" width="132" height="66" rx="15" fill="url(#wood)" stroke="#f7c382" stroke-width="3"/>'+
+    textAt(296,949,p.name+' · '+count+' 张','live-weapon-label','text-anchor="middle"')+
+    textAt(296,975,liveControls.handOpen?'收起手牌':'查看手牌','live-turn-label','text-anchor="middle"')+'</g>';
+  return '<g data-component="hand" data-seat="'+liveControls.handSeat+'" aria-label="'+(liveControls.handOpen?p.name+'的手牌':'已遮蔽手牌')+'">'+toggle+
+    Array.from({length:count},(_,i)=>{
+      const x=367+step*i,y=881+Math.abs(i-(count-1)/2)*5;
+      const card=liveControls.handOpen?p.hand?.[i]:null;
+      if(!card) return liveCardBack(x,y,101,133);
+      const name=cards[card.key][0];
+      return '<g role="button" tabindex="0" class="tap private-control live-card" data-press="card:'+i+'" aria-label="'+name+'，查看手牌" transform="translate('+x+' '+y+')">'+
+        '<rect class="surface" width="101" height="129" rx="8" fill="transparent"/>'+
+        '<svg width="101" height="129" viewBox="0 0 156 198" overflow="hidden">'+cardFace(card.key,'hand-'+i,'live-card-atlas','game-items','live-tabletop-atlas','live-position-atlas')+'</svg></g>';
+    }).join('')+'</g>';
+}
+
+function clearLiveDetail(){
+  for(const id of ['#detail-title','#detail-kind','#detail-effect','#detail-condition','#detail-limit','#live-card-options'])$(id).replaceChildren();
+  detailArt.replaceChildren();
+}
+if(playMode) dialog.addEventListener('close',()=>{if(!dialog.open)clearLiveDetail();});
+
+function showLiveCard(key,name,kind,effect,condition,limit,options){
+  $('#detail-title').textContent=name;
+  $('#detail-kind').textContent=kind;
+  $('#detail-effect').textContent=effect;
+  $('#detail-condition').textContent=condition;
+  $('#detail-limit').textContent=limit;
+  $('#use-card').hidden=true;
+  const actions=$('#live-card-options');
+  actions.replaceChildren();
+  for(const [label,run] of options){
+    const b=document.createElement('button');b.type='button';b.className='red';b.textContent=label;b.onclick=run;actions.append(b);
+  }
+  detailArt.setAttribute('viewBox','0 0 156 198');
+  detailArt.innerHTML='<defs>'+rawImage('inspect-card-atlas',1448,1086,cardArtwork)+rawImage('inspect-items',1536,1024,itemSource)+rawImage('inspect-tabletop',1247,1261,tabletopArtwork)+rawImage('inspect-position',1263,1245,positionArtwork)+'</defs>'+
+    cardFace(key,'inspect-card','inspect-card-atlas','inspect-items','inspect-tabletop','inspect-position');
+  if(!dialog.open) dialog.showModal();
+}
+
+function shotPathOverlay(){
+  const aim=liveControls?.aim;
+  if(!aim||aim.reason==='column')return '';
+  const [x,y]=tileAnchors[aim.from-1];
+  const start=[x,y+12],end=[tileAnchors[aim.col][0]+4,209];
+  const stop=aim.blocked?tileAnchors[aim.blocked-1].map((v,i)=>v+(i===1?-4:0)):
+    aim.airborne!==undefined?liveAirPoint(aim.col).map((v,i)=>v-(i===1?28:0)):null;
+  const stroke=aim.clear?'#96ffc5':'#ff845e';
+  const points=[start,...(stop?[stop]:[]),end].map(p=>p.join(',')).join(' ');
+  return '<g data-component="shot-sight" data-clear="'+aim.clear+'" data-blocker="'+(aim.reason??'none')+'" pointer-events="none" aria-label="'+(aim.clear?'射击线路畅通':'射击线路受阻')+'">'+
+    '<polyline points="'+points+'" fill="none" stroke="#43271e" stroke-opacity=".83" stroke-width="11" stroke-linecap="round"/>'+
+    '<polyline points="'+points+'" fill="none" stroke="'+stroke+'" stroke-width="4.5" stroke-dasharray="'+(aim.clear?'16 6':'8 9')+'" stroke-linecap="round"/>'+
+    (stop?'<circle data-component="shot-blocker" data-tile="'+(aim.blocked??'sky')+'" cx="'+stop[0]+'" cy="'+stop[1]+'" r="26" fill="#be4a3a" fill-opacity=".3" stroke="#ffe1a7" stroke-width="3"/>'+
+      '<path d="M'+(stop[0]-8)+' '+(stop[1]-8)+'l16 16m0-16-16 16" stroke="#fff0ce" stroke-width="4" stroke-linecap="round"/>':'')+'</g>';
+}
+
+function render(){
+  const {ray,bird,center}=hoverBird();
+  const items=playMode?'<g data-layer="items">'+renderTrapMarkers()+renderLiveTreasure()+'</g>':'';
+  svg.innerHTML=defs()+scenery()+renderBoardScene()+(playMode?boardStateEffects():'')+ray+items+actors()+bird+egg(center)+shotPathOverlay()+
+    prop('logo','title')+playerBadge(0)+playerBadge(1)+cut('skyLabel')+
+    hitGroup('help',playMode?'查看玩法':'查看验收说明','help','help')+(playMode?hitGroup('options','查看同屏操作','controls-help','settings')+hitGroup('exit','新对局','reset','reset'):hitGroup('options','切换视觉方案','equipment','settings')+hitGroup('exit','恢复主界面','main','reset'))+equipment()+(playMode?publicStatuses()+'<g data-private-zone="rival">'+rivalHand()+'</g>':'')+workbench()+
+    (playMode?'<g data-component="live-effects" pointer-events="none"></g>':'');
+  mobileDock.replaceChildren();
+  mobileDock.toggleAttribute('hidden',!playMode||!mobileDockMedia.matches);
+  if(playMode&&mobileDockMedia.matches)mobileDock.append(svg.querySelector('[data-component="roll-dock"]'));
+  for(const b of views.querySelectorAll('button')) b.setAttribute('aria-pressed',b.dataset.mode===state.mode);
+  columnControl.value=String(state.column);
+}
+
+function detail(index,open=true){
+  const [name,kind,effect,condition,art]=previewCards[index];
+  state.detail=index;
+  $('#detail-title').textContent=name;
+  $('#detail-kind').textContent=kind;
+  $('#detail-effect').textContent=effect;
+  $('#detail-condition').textContent=condition;
+  $('#use-card').hidden=index>=4;
+  const [a,b,w,h]=art;
+  detailArt.setAttribute('viewBox','0 0 156 202');
+  const k=Math.min(132/w,133/h),source=index===5?'detail-items':'detail-ui';
+  detailArt.innerHTML='<defs>'+rawImage('detail-ui',1448,1086,uiSource)+rawImage('detail-items',1536,1024,itemSource)+
+    clip('detail-cut',rect(12,13,132,141,10))+'</defs>'+
+    '<rect x="3" y="3" width="150" height="196" rx="13" fill="#ffe4b2" stroke="#a76336" stroke-width="5"/>'+
+    '<rect x="10" y="10" width="136" height="182" rx="9" fill="none" stroke="#efaa55" stroke-width="2"/>'+
+    cut('detail-cut',texture(source,'translate('+((156-w*k)/2)+' '+(17+(129-h*k)/2)+') scale('+k+') translate('+(-a)+' '+(-b)+')'))+
+    '<rect x="12" y="158" width="132" height="29" rx="10" fill="#edbc80" stroke="#a57046"/>'+
+    textAt(78,178,name,'caption','text-anchor="middle" style="font-size:17px;font-weight:800;fill:#583220"');
+  if(open&&!dialog.open) dialog.showModal();
+}
+
+function setMode(mode){
+  state.mode=mode;state.selected=null;state.die=false;
+  if(dialog.open) dialog.close();
+  render();
+  if(mode==='detail') detail(0);
+}
+const names=Object.entries(modes);
+views.innerHTML=names.map(([key,label])=>'<button type="button" data-mode="'+key+'">'+label+'</button>').join('');
+views.addEventListener('click',e=>{const target=e.target.closest('button[data-mode]');if(target) setMode(target.dataset.mode);});
+columnControl.addEventListener('change',()=>{state.column=Number(columnControl.value);render();});
+function showGameRules(){
+  if(!liveSnapshot||rulesDialog.open) return;
+  const {targetScore,dice,settings}=liveSnapshot;
+  $('#rules-target').textContent='整场比赛中，最先达到 '+targetScore+' 分的玩家立即获胜。';
+  $('#rules-bird-score').textContent=settings.fastDuelScoring
+    ?'击中小鸟时，双方都存活得 2 分，只剩一名玩家存活得 3 分。'
+    :'击中小鸟得 1 分。同一次攻击每多淘汰一名对手，再加 1 分。';
+  $('#rules-dice').textContent=dice.join('、');
+  $('#rules-pistol').textContent=rules.weaponDurability.pistol;
+  $('#rules-bow').textContent=rules.weaponDurability.bow;
+  $('#rules-hand').textContent=rules.hand;
+  rulesDialog.showModal();
+}
+
+function handlePress(group){
+  if(!group||group.getAttribute('aria-disabled')==='true') return;
+  const [kind,value]=group.dataset.press.split(':');
+  if(playMode){
+    if(kind==='tile') liveInstance.pressTile(Number(value));
+    if(kind==='card') liveInstance.cardInfo(Number(value));
+    if(kind==='weapon') liveInstance.weaponInfo(Number(value));
+    if(kind==='roll') liveInstance.roll();
+    if(kind==='bird-card'&&!svg.hasAttribute('aria-busy')) showBirdStatus(value);
+    if(kind==='hand') liveInstance.toggleHand();
+    if(kind==='seat') liveInstance.toggleHand(Number(value));
+    if(kind==='reset') liveInstance.reset();
+    if(kind==='help') showGameRules();
+    if(kind==='controls-help') message.textContent='九格骰面是 1、1、2、2、3、3。掷骰、射击、部署或用牌任选一种；开箱即停。弹药详情可在棋盘预览射击路径。';
+    return;
+  }
+  if(kind==='tile'){
+    for(const current of svg.querySelectorAll('.selected')) current.classList.remove('selected');
+    state.selected=Number(value);
+    group.classList.add('selected');
+    message.textContent='视觉演示 · 已选中 '+value+' 号石台。';
+  }
+  if(kind==='card') detail(Number(value));
+  if(kind==='roll'&&!state.die){
+    state.die=true;
+    const die=svg.querySelector('[data-component=dice]');
+    die.classList.add('die-rolling');
+    message.textContent='视觉演示 · 骰子反馈。当前验收稿使用固定骰面。';
+    setTimeout(()=>{die.classList.remove('die-rolling');state.die=false;},500);
+  }
+  if(kind==='equipment'||kind==='main') setMode(kind===state.mode?'main':kind);
+  if(kind==='help') message.textContent='视觉演示 · 石台、角色、桌面控件独立分层。可在上方切换左、中、右攻击列。';
+}
+for(const surface of [svg,mobileDock]){
+surface.addEventListener('click',e=>handlePress(e.target.closest('[data-press]')));
+surface.addEventListener('keydown',e=>{
+  if(e.key===' '||e.key==='Enter'){
+    const group=e.target.closest('[data-press]');
+    if(group){e.preventDefault();handlePress(group);}
+  }
+});
+}
+mobileDockMedia.addEventListener('change',()=>{
+  if(playMode&&!svg.hasAttribute('aria-busy'))liveInstance?.redraw();
+});
+$('#close-rules').addEventListener('click',()=>rulesDialog.close());
+for(const id of ['close-detail','cancel-card']) $('#'+id).addEventListener('click',()=>dialog.close());
+$('#use-card').addEventListener('click',()=>{
+  if(playMode)return;
+  message.textContent='视觉演示 · 已确认「'+previewCards[state.detail][0]+'」。';
+  dialog.close();
+});
+function setupMusic(){
+  const track=$('#background-music'),button=$('#music-toggle');
+  track.volume=.34;
+  button.hidden=false;
+  const update=()=>{
+    button.setAttribute('aria-pressed',String(!track.paused));
+    button.textContent=track.paused?'播放音乐':'暂停音乐';
+  };
+  const start=()=>track.play().catch(update);
+  const firstInput=event=>{
+    if(event.type==='keydown'&&event.key!=='Enter'&&event.key!==' ')return;
+    document.removeEventListener('keydown',firstInput);
+    document.removeEventListener('click',firstInput);
+    if(!event.target.closest?.('#music-toggle'))start();
+  };
+  document.addEventListener('keydown',firstInput);
+  document.addEventListener('click',firstInput);
+  for(const event of ['play','pause','error'])track.addEventListener(event,update);
+  button.onclick=()=>{if(track.paused)start();else track.pause();};
+  update();
+}
+
+if(playMode){
+  $('#review-heading').textContent='同屏试玩';
+  $('.review-title span').textContent='《小心头顶》V2.6';
+  document.title='小心头顶 · V2.6 砂岩棋盘';
+  setupMusic();
+  liveInstance=createLive({svg,mobileDock,showBirdDraw,render:(snapshot,legal,controls)=>{liveSnapshot=snapshot;liveLegal=legal;liveControls=controls;state.column=snapshot.bird;render();},
+    renderPrivate:({snapshot,handSeat,handOpen})=>{
+      liveSnapshot=snapshot;
+      liveControls={...liveControls,handSeat,handOpen};
+      svg.querySelector('[data-private-zone=hand]').innerHTML=renderLiveHand();
+      svg.querySelector('[data-private-zone=rival]').innerHTML=rivalHand();
+    },message,
+    closeDetail:()=>{if(dialog.open)dialog.close();clearLiveDetail();},showCard:showLiveCard,mount:views});
+  liveInstance.redraw();
+} else render();
+</script>
+</body>
+</html>
