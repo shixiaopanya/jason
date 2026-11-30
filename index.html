@@ -141,7 +141,7 @@ body[data-play] #game-rules[open]{display:flex;flex-direction:column;max-height:
 #game-rules .rules-win{padding:12px 14px;border:1px solid #b37a3e;border-radius:9px;background:#fff0cb}
 #rules-target{font-weight:850}
 #game-rules ul{margin:0 0 7px;padding-left:1.35em}
-</style></head>
+</style><link rel="preload" as="image" href="./assets/game-2-0dd68a99b557.webp"><link rel="preload" as="image" href="./assets/game-4-6127aa9b407f.webp"><link rel="preload" as="image" href="./assets/game-6-8dad86412f42.webp"></head>
 <body data-play>
 <main>
   <section class="review" aria-label="验收场景">
@@ -200,7 +200,7 @@ body[data-play] #game-rules[open]{display:flex;flex-direction:column;max-height:
     </div>
   </div>
 </dialog>
-<audio id="background-music" preload="none" loop src="./assets/game-1.ogg"></audio>
+<audio id="background-music" preload="none" loop src="./assets/game-1-6fe6c5e23b75.ogg"></audio>
 <script type="module">const viewSize=[1448,1086];
 
 // Coordinates traced on the 1448 × 1086 master.
@@ -1571,9 +1571,9 @@ async function rollCube(cube,result) {
 }
 
 
-const v26Ground='./assets/game-2.jpg';
-const v26Sandstone='./assets/game-3.jpg';
-const v26StoneSprite='./assets/game-4.png';
+const v26Ground='./assets/game-2-0dd68a99b557.webp';
+const v26Sandstone='./assets/game-3-1e235b3702b6.webp';
+const v26StoneSprite='./assets/game-4-6127aa9b407f.webp';
 
 const v26Sizes=[[88,40,14],[96,43,15],[92,42,15],[99,45,16],[108,49,17],[101,46,16],[105,48,18],[110,49,18],[106,48,18]];
 const v26Walls=['#92624e','#9e725f','#896052','#9e6e56','#aa7e68'];
@@ -2106,7 +2106,7 @@ const suppliedArt={
   umbrella:[62,675,135,125],shield:[224,675,133,125],helmet:[540,675,133,125],
   penetrator:[64,904,129,120],bullet:[64,904,129,120],arrow:[219,904,125,120],plunger:[371,904,126,120],
 };
-const birdIllustrations='./assets/game-5.jpg';
+const birdIllustrations='./assets/game-5-a14f50fe3aec.webp';
 const birdArtOrder=['left','right','egg','bad','lead','bomb','pierce','gold','flight','rage','double','bounce','idle'];
 const birdEffects={
   left:'小鸟向左移动一列。',right:'小鸟向右移动一列。',egg:'沿当前列下落，命中首位有效目标。岩石可阻挡。',
@@ -2163,15 +2163,15 @@ function cardFace(key,id,artAtlas,itemAtlas,physicalAtlas,positionAtlas){
 }
 
 
-const masterSource='./assets/game-6.png';
-const rollFaceArtwork='./assets/game-7.png';
-const uiSource='./assets/game-8.png';
-const itemSource='./assets/game-9.png';
-const poseSource='./assets/game-10.png';
-const avatarsSource='./assets/game-11.png';
-const cardArtwork='./assets/game-12.png';
-const tabletopArtwork='./assets/game-13.png';
-const positionArtwork='./assets/game-14.png';
+const masterSource='./assets/game-6-8dad86412f42.webp';
+const rollFaceArtwork='./assets/game-7-8bc3d3ff635d.webp';
+const uiSource='./assets/game-8-a45da4bd4529.webp';
+const itemSource='./assets/game-9-8a30311079ca.webp';
+const poseSource='./assets/game-10-1bf8a6baffb1.webp';
+const avatarsSource='./assets/game-11-92ed9bdca6b5.webp';
+const cardArtwork='./assets/game-12-3c2d1dba878b.webp';
+const tabletopArtwork='./assets/game-13-d2aa36dfd311.webp';
+const positionArtwork='./assets/game-14-e5b1c8d5acca.webp';
 const [width,height]=viewSize;
 const svg=document.querySelector('#stage');
 const mobileDock=document.querySelector('#mobile-roll-dock');
